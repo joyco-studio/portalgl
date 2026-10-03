@@ -13,6 +13,8 @@ test.use({
 
 for (const backend of ['webgpu', 'webgl2'] as const) {
   test(`${backend}: a scrolling window clips a pinned view without resizing or disposing it`, async ({ page }) => {
+    // Repeated DPR-2 pixel readbacks take longer on CI's software renderer.
+    test.slow()
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => {
