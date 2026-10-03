@@ -1,49 +1,37 @@
 ---
 title: PortalGL
-description: DOM-to-WebGL scroll tracking, canvas coordination, and Three.js projection.
+description: Put Three.js content into your HTML layout and keep it aligned as the page scrolls.
 ---
 
 ## Start here
 
-Use HTML layout to position WebGL content while keeping ownership of your scenes,
-assets, renderer, and animation loop.
+Give an HTML element a scene, a 3D object, or an image plane. PortalGL handles
+positioning and resizing; you keep your renderer and animation loop.
 
-- [Getting started](./getting-started.md)
+- [Your first view](./getting-started.md)
 
-  Install PortalGL, choose an entrypoint, and understand the frame and cleanup lifecycle.
+  Render a rotating cube inside a card, with a complete setup and cleanup example.
 
-## `portalgl`
+## Recipes
 
-Renderer-independent tracking. Also available from `portalgl/track`.
+- [Views and 3D objects](./dom-track.md)
 
-- **class** [DynamicCanvas](./dom-primitives.md#coordinates-scrolling-and-events)
+  Add more views, align objects with DOM elements, animate, and clip content.
 
-  Coordinate a full-page canvas, resolve fixed and absolute positioning, and anticipate sticky handoffs.
+- [Image planes](./projected-quad.md)
 
-- **class** [TrackedElement and TrackingContext](./dom-primitives.md#track-an-element-without-threejs)
+  Make a textured plane follow an HTML rectangle.
 
-  Read cached viewport rectangles and sticky state without creating a renderer or canvas.
+- [Post-processing](./dom-pipelines.md)
 
-- **function** [createMetriCanvas](./dom-primitives.md#own-the-rendering-sequence)
+  Add bloom or another TSL effect to a view or shared scene.
 
-  Connect a DynamicCanvas to your Metri measurement and scroll source.
+## More control
 
-## `portalgl/three`
+- [Tracking and custom rendering](./dom-primitives.md)
 
-Three.js integration, plus the renderer-independent tracking API.
+  Read DOM bounds without Three.js, or integrate with your own WebGL render loop.
 
-- **class** [ThreeDOM](./dom-track.md)
+- [API reference](./reference.md)
 
-  Register independent DOM views or shared-scene objects with placement, clipping, preparation, and cleanup.
-
-- **class** [ThreeProjector](./dom-primitives.md#own-the-rendering-sequence)
-
-  Project tracked rectangles into object transforms while keeping control of the rendering sequence.
-
-- [Projected quads](./projected-quad.md)
-
-  Attach meshes to reusable DOM-aligned transforms, with explicit binding ownership.
-
-- [Rendering and TSL pipelines](./dom-pipelines.md)
-
-  Compose per-registration effects with sizing, clipping, alpha, and output conversion.
+  Look up methods, defaults, supported layouts, and common fixes.

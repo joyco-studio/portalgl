@@ -4,11 +4,12 @@
     "index",
     "---Start---",
     "getting-started",
-    "---Tracking---",
-    "dom-primitives",
-    "---Three.js---",
+    "---Recipes---",
     "dom-track",
     "projected-quad",
-    "dom-pipelines"
+    "dom-pipelines",
+    "---Advanced---",
+    "dom-primitives",
+    "reference"
   ]
 }
