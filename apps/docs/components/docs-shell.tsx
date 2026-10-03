@@ -30,20 +30,12 @@ export function DocsShell({ tree, children }: { tree: Root; children: ReactNode 
               href="https://www.npmjs.com/package/portalgl"
               src="https://img.shields.io/npm/v/portalgl/latest?label=npm&color=0344DC&labelColor=white"
               alt="PortalGL latest npm version"
-              fallback="npm version unavailable"
             />
             <PackageBadge
               href="https://bundlejs.com/?q=portalgl&treeshake=%5B*%5D"
               src="https://deno.bundlejs.com/badge?q=portalgl&treeshake=[*]"
               alt="PortalGL gzipped bundle size"
-              fallback="gzip unavailable"
             />
-            <a
-              href="https://github.com/joyco-studio/portalgl"
-              className="bg-transparent hocus:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              GitHub ↗
-            </a>
           </Cluster>
         </aside>
 
