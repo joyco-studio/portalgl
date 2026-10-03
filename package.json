@@ -4,8 +4,8 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "version": "0.1.1",
-  "description": "DOM-to-WebGL scroll tracking, canvas coordination, and Three.js projection",
+  "version": "0.0.1",
+  "description": "The first progressive scroll tracking library built to keep the DOM and WebGL in sync.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -34,7 +34,6 @@
     }
   },
   "scripts": {
-    "setup:template": "node setup.mjs",
     "build": "tsup",
     "dev": "pnpm build && pnpm --parallel --filter portalgl --filter portalgl-docs dev:workspace",
     "typecheck": "tsc --noEmit && pnpm build && tsc --noEmit -p tests/track/tsconfig.json && pnpm --filter portalgl-docs typecheck",
