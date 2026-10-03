@@ -1,3 +1,10 @@
 dist/
 node_modules/
 .DS_Store
+/test-results/
+/playwright-report/
+
+.next/
+.source/
+*.tsbuildinfo
+next-env.d.ts
