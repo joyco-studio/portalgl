@@ -53,7 +53,7 @@ For sticky elements, `tracked.state.pinned` tells you whether they are pinned.
 it is not a general visibility test.
 
 Measurements and cleanup are automatic. Destroying the source also destroys its
-trackers; other PortalGL or compatible host Metri clients keep working.
+trackers; other PortalGL controllers keep working.
 
 ## Use your existing renderer
 
@@ -62,7 +62,7 @@ works with classic `WebGLRenderer` as well as `WebGPURenderer`.
 
 ```ts title="track-object.ts"
 import type { Object3D, PerspectiveCamera } from 'three'
-import { createMetriCanvas, ThreeProjector, type ThreeRenderer } from 'portalgl/three'
+import { DynamicCanvas, ThreeProjector, type ThreeRenderer } from 'portalgl/three'
 
 export function trackObject(
   renderer: ThreeRenderer,
@@ -70,7 +70,7 @@ export function trackObject(
   element: HTMLElement,
   object: Object3D
 ) {
-  const canvas = createMetriCanvas<ThreeProjector>({ padding: 0.25 })
+  const canvas = new DynamicCanvas<ThreeProjector>({ padding: 0.25 })
   canvas.setProjector(new ThreeProjector({ renderer, camera }))
   const binding = canvas.track(element, object, { fill: 0.7, clip: false })
 

@@ -7,19 +7,15 @@ description: Methods, defaults, and practical limits in one place.
 
 | Entrypoint | Exports |
 | --- | --- |
-| `portalgl` | `DynamicCanvas`, `TrackedElement`, `TrackingContext`, `createMetriCanvas`, `findStickyAncestor`, tracking/projector types, and `VERSION` |
+| `portalgl` | `DynamicCanvas`, `TrackedElement`, `TrackingContext`, `findStickyAncestor`, tracking/projector types, and `VERSION` |
 | `portalgl/track` | The same tracking API, without `VERSION` |
 | `portalgl/three` | `ThreeDOM`, `ThreeProjector`, projection helpers and types, plus the tracking API |
 
 Core does not load React or Three.js. ESM and CommonJS are supported. Construct
 controllers in the browser after mounting; imports are safe on the server.
 
-Metri is installed with PortalGL. Controllers initialize and release their own
-measurement clients; compatible host clients share the engine automatically.
-Compatibility requires matching runtime protocols, scroll handlers, and
-`autoUpdate` settings. PortalGL uses Metri defaults. A custom initialized `metri`
-client can optionally be supplied to controllers and trackers for a custom scroll
-source or scheduling; that client remains caller-owned.
+PortalGL manages element measurements automatically. Controllers and trackers
+release their measurements on destruction without affecting other controllers.
 
 ## ThreeDOM
 
@@ -118,9 +114,8 @@ means pinned, not visible.
 
 ## DynamicCanvas
 
-`createMetriCanvas(options?)` connects a canvas to Metri's scroll and
-resize sources. It creates a fullscreen measurement ruler and removes it on
-destroy. `new DynamicCanvas(options)` uses native window sources by default.
+`new DynamicCanvas(options)` uses native window scroll and resize sources by
+default and manages element measurements automatically.
 
 | Option | Default |
 | --- | --- |

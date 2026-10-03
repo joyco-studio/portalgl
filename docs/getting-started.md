@@ -9,9 +9,7 @@ description: Render a rotating cube inside an HTML card.
 pnpm add portalgl three
 ```
 
-Use Three.js r184 or later. PortalGL includes Metri and manages measurements
-automatically. If your app already uses a compatible Metri 3.1+ client, the
-measurement engine is shared automatically.
+Use Three.js r184 or later. PortalGL manages element measurements automatically.
 
 Run the setup below in the browser after your HTML exists; imports themselves
 are safe during server rendering.
