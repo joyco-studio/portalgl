@@ -5,29 +5,48 @@
     "access": "public"
   },
   "version": "0.1.1",
-  "description": "The generic template library starter from joyco.studio",
+  "description": "DOM-to-WebGL scroll tracking, canvas coordination, and Three.js projection",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
       "default": "./dist/index.mjs"
+    },
+    "./track": {
+      "types": "./dist/track.d.ts",
+      "import": "./dist/track.mjs",
+      "require": "./dist/track.js",
+      "default": "./dist/track.mjs"
+    },
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "import": "./dist/three.mjs",
+      "require": "./dist/three.js",
+      "default": "./dist/three.mjs"
     }
   },
   "scripts": {
     "setup:template": "node setup.mjs",
     "build": "tsup",
-    "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
+    "dev": "pnpm build && pnpm --parallel --filter portalgl --filter portalgl-docs dev:workspace",
+    "typecheck": "tsc --noEmit && pnpm build && tsc --noEmit -p tests/track/tsconfig.json && pnpm --filter portalgl-docs typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "version:package": "pnpm changeset version",
     "release": "pnpm build && pnpm changeset publish",
-    "lint": "eslint -c ./eslint.config.mjs . --fix --no-cache"
+    "lint": "eslint -c ./eslint.config.mjs . --fix --no-cache",
+    "test:track": "pnpm build && playwright test",
+    "dev:workspace": "tsup --watch",
+    "docs": "pnpm dev",
+    "docs:build": "pnpm build && pnpm --filter portalgl-docs build"
   },
   "author": "joyco.studio",
   "license": "ISC",
@@ -55,9 +74,28 @@
     "tsup": "^8.0.2",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.21.0",
-    "vitest": "^3.2.6"
+    "vitest": "^3.2.6",
+    "@joycostudio/metri": "^3.0.0",
+    "@joycostudio/xyz": "1.2.0",
+    "@playwright/test": "^1.63.0",
+    "@types/three": "^0.185.0",
+    "three": "^0.185.1",
+    "vite": "^8.3.0",
+    "@types/react-dom": "19.2.3"
   },
   "peerDependencies": {
-    "react": ">=16.8.0"
+    "@joycostudio/metri": ">=3.0.0",
+    "three": ">=0.184.0"
+  },
+  "peerDependenciesMeta": {
+    "@joycostudio/metri": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tiny-emitter": "^2.1.0"
   }
 }

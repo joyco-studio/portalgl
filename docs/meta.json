@@ -1,0 +1,15 @@
+{
+  "title": "PortalGL",
+  "pages": [
+    "index",
+    "---Start---",
+    "getting-started",
+    "---Recipes---",
+    "dom-track",
+    "projected-quad",
+    "dom-pipelines",
+    "---Advanced---",
+    "dom-primitives",
+    "reference"
+  ]
+}

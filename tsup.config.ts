@@ -1,16 +1,20 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig([
-  /* Default core entrypoint - Add your own entrypoints here */
   {
-    entry: ['packages/core/index.ts'],
+    entry: {
+      index: 'packages/core/index.ts',
+      track: 'packages/track/index.ts',
+      three: 'packages/three/index.ts',
+    },
     format: ['cjs', 'esm'],
     dts: true,
-    splitting: false,
+    // Share tracking class identity across all entrypoints.
+    splitting: true,
     sourcemap: true,
     clean: true,
     treeshake: true,
     minify: false,
-    external: ['react'],
+    external: ['@joycostudio/metri', 'three'],
   },
 ])

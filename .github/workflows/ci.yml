@@ -32,3 +32,13 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Build documentation
+        run: pnpm --filter portalgl-docs build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Native WebGPU needs a working adapter; run the complete suite on a GPU host.
+      - name: Tracking and WebGL regressions
+        run: pnpm exec playwright test --grep-invert webgpu
