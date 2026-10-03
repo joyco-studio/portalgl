@@ -16,10 +16,11 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
           const { ThreeDOM } = await import(adapterPath)
           const metriPath = '/tests/track/fixtures/metri.ts'
-          const { Metri, settleMeasurements } = await import(metriPath)
+          const { Metri, settleMeasurements, watchResizeTargets } = await import(metriPath)
           document.body.innerHTML =
             '<main><div id="a" style="width:100px;height:100px"></div><div id="b" style="width:100px;height:100px"></div></main>'
           const root = document.querySelector('main')!
+          const observations = watchResizeTargets()
           const metri = new Metri()
           metri.init()
           const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
@@ -27,6 +28,8 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const canvas = renderer.domElement
           canvas.style.opacity = '0.5'
           const originalStyle = canvas.getAttribute('style')
+          const hostTracking = metri.track(root)
+          const hostTargets = observations.targets
           const dom = new ThreeDOM({ renderer, metri, container: root })
           const makeScene = () => {
             const scene = new Scene()
@@ -57,6 +60,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           dom.advance()
           dom.render()
           const activeBefore = handles.every((handle) => handle.active)
+          const portalTargets = [...observations.targets].filter((target) => !hostTargets.has(target))
           let reported = false
           try {
             dom.destroy()
@@ -85,6 +89,11 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
             first.tracked.destroyed &&
             second.tracked.destroyed &&
             binding.tracked.destroyed
+          const registrationsReleased =
+            portalTargets.length > 0 && portalTargets.every((target) => !observations.targets.has(target))
+          const hostAlive =
+            [...hostTargets].every((target) => observations.targets.has(target)) &&
+            (await hostTracking.refresh()).width > 0
           let reusable = false
           try {
             const replacement = new ThreeDOM({ renderer, metri, container: root })
@@ -95,11 +104,19 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           }
           metri.dispose()
           renderer.dispose()
-          return { activeBefore, reported, cleaned, reusable }
+          observations.restore()
+          return { activeBefore, reported, cleaned, reusable, registrationsReleased, hostAlive }
         },
         { backend, failing }
       )
-      expect(result).toEqual({ activeBefore: true, reported: true, cleaned: true, reusable: true })
+      expect(result).toEqual({
+        activeBefore: true,
+        reported: true,
+        cleaned: true,
+        reusable: true,
+        registrationsReleased: true,
+        hostAlive: true,
+      })
     })
   }
 

@@ -206,7 +206,7 @@ export class ThreeDOM {
   readonly mode: 'multi-canvas' | 'shared-canvas'
   private _sharedCanvas: DynamicCanvas | null = null
   private readonly container: HTMLElement
-  private readonly tracking: TrackingContext | null
+  private readonly tracking: TrackingContext | null = null
   private readonly renderer: WebGPURenderer
   private readonly metri: Metri
   private readonly ownsMetri: boolean
@@ -268,7 +268,6 @@ export class ThreeDOM {
     this.renderer = renderer
     this.ownsMetri = !metri
     this.metri = metri ?? new Metri()
-    if (this.ownsMetri) this.metri.init()
     this.maxPixelRatio = maxPixelRatio
     this.mode = 'isWebGPUBackend' in renderer.backend ? 'multi-canvas' : 'shared-canvas'
     this.initialTarget = renderer.getCanvasTarget()
@@ -281,9 +280,15 @@ export class ThreeDOM {
     renderer.getScissor(this.initialScissor)
     renderer.getSize(this.initialSize)
     this.initialPixelRatio = renderer.getPixelRatio()
-    this.tracking = this.mode === 'multi-canvas' ? new TrackingContext(this.metri) : null
-    if (this.mode === 'shared-canvas') this.ensureSharedCanvas()
-    owners.add(renderer)
+    try {
+      if (this.ownsMetri) this.metri.init()
+      this.tracking = this.mode === 'multi-canvas' ? new TrackingContext(this.metri) : null
+      if (this.mode === 'shared-canvas') this.ensureSharedCanvas()
+      owners.add(renderer)
+    } catch (error) {
+      this.destroy()
+      throw error
+    }
   }
 
   /**

@@ -19,15 +19,16 @@ export function createMetriCanvas<P extends Projector = Projector>({
 }: MetriCanvasOptions = {}): DynamicCanvas<P> {
   const ownsMetri = !metri
   metri ??= new Metri()
-  if (ownsMetri) metri.init()
-  let dc: DynamicCanvas<P>
+  let dc: DynamicCanvas<P> | undefined
   try {
+    if (ownsMetri) metri.init()
     dc = new DynamicCanvas<P>({ ...metriSources(metri), ...options, metri })
+    bindViewportRuler(dc, viewportElement)
   } catch (error) {
+    dc?.destroy()
     if (ownsMetri) metri.dispose()
     throw error
   }
   if (ownsMetri) dc.on('destroy', () => metri.dispose())
-  bindViewportRuler(dc, viewportElement)
   return dc
 }

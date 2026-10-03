@@ -40,7 +40,6 @@ export class TrackingContext
     super()
     this.ownsMetri = !metri
     this.metri = metri ?? new Metri()
-    if (this.ownsMetri) this.metri.init()
     this.intersection = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const observation = this.visible.get(entry.target)
@@ -49,8 +48,14 @@ export class TrackingContext
         for (const cb of observation.listeners) cb(entry.isIntersecting)
       }
     })
-    this.metri.on('scroll', this.update)
-    this.metri.on('refresh', this.onRefresh)
+    try {
+      if (this.ownsMetri) this.metri.init()
+      this.metri.on('scroll', this.update)
+      this.metri.on('refresh', this.onRefresh)
+    } catch (error) {
+      this.destroy()
+      throw error
+    }
   }
 
   get destroyed(): boolean {

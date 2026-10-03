@@ -168,11 +168,15 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
 
     this.ownsMetri = !opts.metri
     this.metri = opts.metri ?? new Metri()
-    if (this.ownsMetri) this.metri.init()
-
-    this.subscribeViewport()
-    this.refresh()
-    if (opts.canvas) this.bindCanvas(opts.canvas)
+    try {
+      if (this.ownsMetri) this.metri.init()
+      this.subscribeViewport()
+      this.refresh()
+      if (opts.canvas) this.bindCanvas(opts.canvas)
+    } catch (error) {
+      this.destroy()
+      throw error
+    }
   }
 
   private subscribeViewport(): void {
