@@ -6,7 +6,7 @@ description: Install PortalGL and connect DOM tracking to your existing render l
 ## Install
 
 ```sh
-pnpm add portalgl @joycostudio/metri@latest three
+pnpm add portalgl @joycostudio/metri three
 ```
 
 PortalGL accepts Metri `>=3.0.0` and Three.js `>=0.184.0`. The regression suite

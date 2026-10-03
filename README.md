@@ -6,7 +6,7 @@ DOM rectangles, sticky state and prediction, fixed/absolute canvas positioning,
 object projection, clipping, and independent or shared Three.js views.
 
 ```sh
-pnpm add portalgl @joycostudio/metri@latest three
+pnpm add portalgl @joycostudio/metri three
 ```
 
 | Import | API |

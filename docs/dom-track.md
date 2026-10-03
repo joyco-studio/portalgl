@@ -84,7 +84,7 @@ flow TD
 ## Install and import
 
 ```sh
-pnpm add portalgl @joycostudio/metri@latest three
+pnpm add portalgl @joycostudio/metri three
 ```
 
 The package requires Three `>=0.184.0`, with no upper version bound. Examples use the WebGPU renderer
