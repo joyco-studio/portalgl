@@ -4,7 +4,7 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "The first progressive scroll tracking library built to keep the DOM and WebGL in sync.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
