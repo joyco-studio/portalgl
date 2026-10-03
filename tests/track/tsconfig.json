@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": { "noUnusedLocals": false, "noUnusedParameters": false },
-  "include": ["./**/*.ts", "../../playwright.config.ts", "../../vite.config.mts"],
+  "include": ["./**/*.ts", "../../playwright.config.ts"],
   "exclude": []
 }

@@ -5,6 +5,10 @@ Originally ported from `joyco-studio/gl-sync`, including its ownership, clipping
 and preparation regressions. Browser fixtures import the built PortalGL
 entrypoints; they do not alias those imports to source. Three.js and Metri resolve as external peers.
 
+Playwright starts a local Node server that bundles the fixtures with esbuild in
+memory. Shared chunks preserve dependency identity across fixture imports. The
+existing `.ts` fixture URLs serve compiled JavaScript; no files are written.
+
 ```sh
 pnpm exec playwright install chromium
 pnpm test:track
