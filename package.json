@@ -80,7 +80,7 @@
     "@playwright/test": "^1.63.0",
     "@types/three": "^0.185.0",
     "three": "^0.185.1",
-    "vite": "^8.3.0",
+    "esbuild": "^0.27.7",
     "@types/react-dom": "19.2.3"
   },
   "peerDependencies": {
