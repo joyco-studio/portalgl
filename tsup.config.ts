@@ -15,6 +15,8 @@ export default defineConfig([
     clean: true,
     treeshake: true,
     minify: false,
-    external: ['@joycostudio/metri', 'three'],
+    external: ['three'],
+    // Metri is ESM-only; bundle it to keep our CommonJS entrypoints usable.
+    noExternal: ['@joycostudio/metri'],
   },
 ])

@@ -30,7 +30,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const root = document.getElementById('root')!
       const host = (id: string) => document.getElementById(id)!
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const initialTarget = renderer.getCanvasTarget()
@@ -199,7 +199,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           canvasStyleRestored: initialTarget.domElement.getAttribute('style') === initialStyle,
         })
       }
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       for (const material of materials) material.dispose()
       renderer.dispose()
@@ -263,7 +263,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const initialStyle = canvas.getAttribute('style')
           const initialTarget = renderer.getCanvasTarget()
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.body })
           const host = document.createElement('div')
           Object.assign(host.style, { width: '100px', height: '100px' })
@@ -345,7 +345,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           renderTarget.dispose()
           outputTarget.dispose()
           foreignTarget.dispose()
-          metri.disposeAll()
+          metri.dispose()
           renderer.dispose()
           return {
             before,

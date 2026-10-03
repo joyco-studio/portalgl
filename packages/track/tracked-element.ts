@@ -1,4 +1,4 @@
-import type { Metri, Tracking } from '@joycostudio/metri'
+import { Metri, type Tracking } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
 import { findStickyAncestor, type DynamicCanvas, type ViewportRect } from './dynamic-canvas'
 import type { TrackingSource } from './tracking-context'
@@ -19,7 +19,7 @@ export interface TrackedElementOptions {
   source?: TrackingSource
   /** Existing shared-canvas integration. */
   dc?: DynamicCanvas
-  metri: Metri
+  metri?: Metri
   /** Reject a new host before releasing the current binding or emitting changes. */
   validateElement?: (element: HTMLElement) => void
 }
@@ -38,6 +38,7 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
   private readonly id: string
   private readonly source: TrackingSource
   private readonly metri: Metri
+  private readonly ownsMetri: boolean
   private readonly validateElement?: (element: HTMLElement) => void
   private _rect: ViewportRect | null = null
   private _state: TrackedElementState = { el: null, active: false, stickyKind: false, pinned: false }
@@ -57,9 +58,18 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.id = id ?? `heim-${++nextId}`
     if (!source && !dc) throw new Error('Provide a tracking source.')
     this.source = source ?? dc!
-    this.metri = metri
+    this.ownsMetri = !metri
+    this.metri = metri ?? new Metri()
     this.validateElement = validateElement
-    if (element) this.setElement(element)
+    this.offDestroy = this.source.on('destroy', () => this.destroy())
+    try {
+      this.assertAlive()
+      if (this.ownsMetri) this.metri.init()
+      if (element) this.setElement(element)
+    } catch (error) {
+      this.destroy()
+      throw error
+    }
   }
 
   get rect(): ViewportRect | null {
@@ -85,7 +95,6 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     if (!el) return
     this.tracking = this.metri.track(el, this.handleRefresh)
     this.offGeometry = this.source.on('geometry', this.measure)
-    this.offDestroy = this.source.on('destroy', () => this.destroy())
     this.offFrame = this.source.on('frame', (scrollY) => {
       if (!this.sticky && scrollY !== this.lastScroll) this.recompute(scrollY)
     })
@@ -116,12 +125,15 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     )
   }
 
-  /** Terminal and idempotent. The injected Metri instance remains caller-owned. */
+  /** Terminal and idempotent. Releases owned measurements; a supplied Metri client remains caller-owned. */
   destroy(): void {
     if (this._destroyed) return
     this.detach()
+    this.offDestroy?.()
+    this.offDestroy = null
     this._destroyed = true
     this.setState({ el: null, active: false, stickyKind: false, pinned: false })
+    if (this.ownsMetri) this.metri.dispose()
     this.off('update')
     this.off('bounds')
   }
@@ -208,8 +220,6 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.offObserve = null
     this.offGeometry?.()
     this.offGeometry = null
-    this.offDestroy?.()
-    this.offDestroy = null
     this.offFrame?.()
     this.offFrame = null
     this.setScrollAttached(false)

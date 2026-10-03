@@ -16,17 +16,20 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
           const { ThreeDOM } = await import(adapterPath)
           const metriPath = '/tests/track/fixtures/metri.ts'
-          const { Metri, settleMeasurements } = await import(metriPath)
+          const { Metri, settleMeasurements, watchResizeTargets } = await import(metriPath)
           document.body.innerHTML =
             '<main><div id="a" style="width:100px;height:100px"></div><div id="b" style="width:100px;height:100px"></div></main>'
           const root = document.querySelector('main')!
-          const metri = new Metri({ debug: true })
-          metri.initialize()
+          const observations = watchResizeTargets()
+          const metri = new Metri()
+          metri.init()
           const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
           await renderer.init()
           const canvas = renderer.domElement
           canvas.style.opacity = '0.5'
           const originalStyle = canvas.getAttribute('style')
+          const hostTracking = metri.track(root)
+          const hostTargets = observations.targets
           const dom = new ThreeDOM({ renderer, metri, container: root })
           const makeScene = () => {
             const scene = new Scene()
@@ -57,6 +60,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           dom.advance()
           dom.render()
           const activeBefore = handles.every((handle) => handle.active)
+          const portalTargets = [...observations.targets].filter((target) => !hostTargets.has(target))
           let reported = false
           try {
             dom.destroy()
@@ -82,7 +86,14 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
             ['a', 'b'].every((id) => document.getElementById(id)!.style.position === '') &&
             !canvas.isConnected &&
             canvas.getAttribute('style') === originalStyle &&
-            metri.debugSnapshot().trackedElementCount === 0
+            first.tracked.destroyed &&
+            second.tracked.destroyed &&
+            binding.tracked.destroyed
+          const registrationsReleased =
+            portalTargets.length > 0 && portalTargets.every((target) => !observations.targets.has(target))
+          const hostAlive =
+            [...hostTargets].every((target) => observations.targets.has(target)) &&
+            (await hostTracking.refresh()).width > 0
           let reusable = false
           try {
             const replacement = new ThreeDOM({ renderer, metri, container: root })
@@ -91,13 +102,21 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           } catch {
             /* A leaked coordinator still owns the renderer. */
           }
-          metri.disposeAll()
+          metri.dispose()
           renderer.dispose()
-          return { activeBefore, reported, cleaned, reusable }
+          observations.restore()
+          return { activeBefore, reported, cleaned, reusable, registrationsReleased, hostAlive }
         },
         { backend, failing }
       )
-      expect(result).toEqual({ activeBefore: true, reported: true, cleaned: true, reusable: true })
+      expect(result).toEqual({
+        activeBefore: true,
+        reported: true,
+        cleaned: true,
+        reusable: true,
+        registrationsReleased: true,
+        hostAlive: true,
+      })
     })
   }
 
@@ -112,7 +131,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const { Metri, settleMeasurements } = await import(metriPath)
       document.body.innerHTML = '<main><div id="host" style="width:100px;height:100px"></div></main>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -181,7 +200,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       view.destroy()
       view.destroy()
       dom.destroy()
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return {
         events,
@@ -221,7 +240,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const { Metri } = await import(metriPath)
       document.body.innerHTML = '<main><div id="a"></div><div id="b"></div></main>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -283,7 +302,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         second.destroyed &&
         replacement.destroyed
       const snapshotsRetained = snapshot.length === 4 && snapshot.every((entry) => entry.slot.destroyed)
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return {
         empty,
@@ -328,7 +347,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       document.body.innerHTML =
         '<div id="root"><div id="a" style="width:200px;height:120px"></div><div id="b" style="width:200px;height:120px"></div></div>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.getElementById('root')! })
@@ -385,7 +404,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       dom.render()
       const recovered = draws.splice(0)
       dom.destroy()
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return { current, caught, recovered }
     }, backend)
@@ -411,7 +430,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       document.body.innerHTML =
         '<div id="root"><div id="a" style="width:200px;height:120px"></div><div id="b" style="width:200px;height:120px"></div></div>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.getElementById('root')! })
@@ -459,7 +478,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const next = draws.splice(0)
       const nextRenders = renders
       dom.destroy()
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       material.dispose()
       renderer.dispose()
@@ -490,7 +509,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const root = document.getElementById('root')!
       const [a, b, c] = ['a', 'b', 'c'].map((id) => document.getElementById(id)!)
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const target = renderer.getCanvasTarget()
@@ -584,7 +603,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       second.tracked.setElement(a)
       const reused = second.tracked.el === a && (!second.canvas || second.canvas.parentElement === a)
       dom.destroy()
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       material.dispose()
       renderer.dispose()

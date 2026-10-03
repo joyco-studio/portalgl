@@ -37,7 +37,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           <div id="hidden" style="position:absolute;top:4000px;width:100px;height:100px"></div>
         </main>`
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
           await renderer.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -170,7 +170,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           hostTarget.dispose()
           dom.destroy()
           pipeline?.dispose()
-          metri.disposeAll()
+          metri.dispose()
           geometry.dispose()
           material.dispose()
           renderer.dispose()

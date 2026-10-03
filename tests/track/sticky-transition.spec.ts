@@ -68,7 +68,7 @@ test('large scroll jumps across the entire sticky range keep bounds aligned in b
     document.body.innerHTML =
       '<div style="height:400px"></div><section style="height:300px"><div id="sticky" style="position:sticky;top:80px;padding-top:20px"><div id="target" style="width:300px;height:180px"></div></div></section><div style="height:2000px"></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const dc = createMetriCanvas({ metri })
     const element = document.querySelector<HTMLElement>('#target')!
     const tracked = new TrackedElement({ dc, metri, element })
@@ -84,7 +84,7 @@ test('large scroll jumps across the entire sticky range keep bounds aligned in b
       results.push({ y, top: tracked.rect.top, actual: element.getBoundingClientRect().top })
     }
     dc.destroy()
-    metri.disposeAll()
+    metri.dispose()
     return results
   })
   for (const sample of samples) expect(sample.top, `scrollY=${sample.y}`).toBeCloseTo(sample.actual, 5)
@@ -103,7 +103,7 @@ test('sticky CSS handoff waits for projection and frame sampling handles delayed
     document.body.innerHTML =
       '<div id="normal" style="position:absolute;top:50px;width:50px;height:50px"></div><div style="height:400px"></div><section style="height:1000px"><div id="sticky" style="position:sticky;top:80px;height:200px;width:300px"></div></section><div style="height:2000px"></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const renderer = new WebGLRenderer()
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera()
@@ -158,7 +158,7 @@ test('sticky CSS handoff waits for projection and frame sampling handles delayed
     for (let i = 0; i < 100; i++) dc.update()
     const reads = { sticky: stickyReads, normal: normalReads }
     dc.destroy()
-    metri.disposeAll()
+    metri.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
     return { beforeFrame, pinned, afterFrame, reads }

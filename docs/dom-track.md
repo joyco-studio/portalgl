@@ -3,7 +3,7 @@ title: Views and 3D objects
 description: Choose how your Three.js content follows an HTML element.
 ---
 
-Start with the renderer, Metri instance, and loop from [getting started](./getting-started.md).
+Start with the renderer and loop from [getting started](./getting-started.md).
 
 | You want to… | Use |
 | --- | --- |
@@ -159,7 +159,6 @@ For an application that already manages animation order:
 
 ```ts
 renderer.setAnimationLoop((time) => {
-  metri.update()
   dom.advance(time)
   // Read current bounds, update child objects, or set effect uniforms here.
   dom.render()

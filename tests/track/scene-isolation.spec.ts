@@ -89,7 +89,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const manualReference = await renderHost(0.75, true)
 
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
           const first = new Scene()
           const firstMesh = new Mesh(geometry, green)
@@ -180,7 +180,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
 
           renderer.setRenderTarget(null)
           pipeline?.dispose()
-          metri.disposeAll()
+          metri.dispose()
           geometry.dispose()
           green.dispose()
           blue.dispose()

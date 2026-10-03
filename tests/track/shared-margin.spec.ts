@@ -33,7 +33,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           <div id="view" style="position:absolute;left:300px;top:850px;width:40px;height:40px"></div>
         </main>`
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
           await renderer.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -171,7 +171,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           const unchangedMargin = world.scrollMargin
           dom.destroy()
           const finalActivity = handles.map((handle) => handle.active)
-          metri.disposeAll()
+          metri.dispose()
           geometry.dispose()
           material.dispose()
           renderer.dispose()

@@ -77,7 +77,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           pipeline.render()
           const reference = sample(renderer.domElement, 100, 100)
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
           const host = document.getElementById('host')!
           const view = dom.addView(host, {
@@ -179,7 +179,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           hiddenPass.dispose()
           material.dispose()
           geometry.dispose()
-          metri.disposeAll()
+          metri.dispose()
           renderer.dispose()
           return {
             mode,
@@ -255,7 +255,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       await renderer.init()
       renderer.setClearColor(0, 0.75) // Overlay layers must clear transparently regardless of this.
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
       const red = new Scene()
       red.background = new Color('red')
@@ -323,7 +323,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         layer.material.dispose()
       }
       geometry.dispose()
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return {
         revision: REVISION,

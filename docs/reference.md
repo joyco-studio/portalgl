@@ -14,16 +14,22 @@ description: Methods, defaults, and practical limits in one place.
 Core does not load React or Three.js. ESM and CommonJS are supported. Construct
 controllers in the browser after mounting; imports are safe on the server.
 
+Metri is installed with PortalGL. Controllers initialize and release their own
+measurement clients; compatible host clients share the engine automatically.
+Compatibility requires matching runtime protocols, scroll handlers, and
+`autoUpdate` settings. PortalGL uses Metri defaults. A custom initialized `metri`
+client can optionally be supplied to controllers and trackers for a custom scroll
+source or scheduling; that client remains caller-owned.
+
 ## ThreeDOM
 
 ```ts
-const dom = new ThreeDOM({ renderer, metri, container, maxPixelRatio: 2 })
+const dom = new ThreeDOM({ renderer, container, maxPixelRatio: 2 })
 ```
 
 | Constructor option | Requirement / default |
 | --- | --- |
 | `renderer` | Initialized `WebGPURenderer`; one coordinator per renderer |
-| `metri` | Initialized Metri v3+ instance |
 | `container` | Shared canvas container, starting at document origin |
 | `maxPixelRatio` | `2`; positive, finite device-pixel-ratio cap |
 | `clipPadding` | `0.25`; default padding per edge for view clips |
@@ -91,8 +97,8 @@ Destroying a binding never removes scene objects or disposes assets.
 
 ## TrackedElement and TrackingContext
 
-Create `new TrackingContext(metri)`, then
-`new TrackedElement({ source, metri, element })`. One source can serve many trackers.
+Create `new TrackingContext()`, then
+`new TrackedElement({ source, element })`. One source can serve many trackers.
 
 | Member | Purpose |
 | --- | --- |
@@ -102,16 +108,17 @@ Create `new TrackingContext(metri)`, then
 | `tracked.refresh()` | Queue fresh bounds and rediscover sticky ancestry; returns `void` |
 | `tracked.on('bounds', callback)` | Rectangle changes, including scroll and detachment |
 | `tracked.on('update', callback)` | Changes to the tracked element or its state |
-| `source.update()` | Sample scroll for all trackers |
+| `source.update()` | Flush measurements and sample scroll for all trackers |
 | `source.refresh()` | Refresh sticky observations and signal geometry changes |
-| `source.destroy()` | Release this source and its bound trackers |
+| `source.destroy()` | Release this source and its trackers |
 
-`on()` returns an unsubscribe function. Destroying a tracker or source leaves
-Metri alive. A sticky tracker's `active` means pinned, not visible.
+`on()` returns an unsubscribe function. Destroying a tracker or source releases
+its measurements without affecting other clients. A sticky tracker's `active`
+means pinned, not visible.
 
 ## DynamicCanvas
 
-`createMetriCanvas({ metri, ...options })` connects a canvas to Metri's scroll and
+`createMetriCanvas(options?)` connects a canvas to Metri's scroll and
 resize sources. It creates a fullscreen measurement ruler and removes it on
 destroy. `new DynamicCanvas(options)` uses native window sources by default.
 
@@ -122,12 +129,10 @@ destroy. `new DynamicCanvas(options)` uses native window sources by default.
 | `defaultMode` | `'absolute'` |
 | `padding` | `0.25` viewport heights per vertical edge |
 | `predictSticky` | `1` anticipated frame; `false` disables the experimental prediction |
-| `metri` | Needed by `track()` |
 
 The direct constructor also accepts `scrollGetter`, `scrollListener`,
 `viewportGetter`, and `viewportListener`. Custom listeners return unsubscribe
-functions. For virtual scrolling, use a shared Metri scroll source and
-`createMetriCanvas()` so bounds and placement agree.
+functions. Keep custom scroll and measurement coordinates consistent.
 
 | Method | Purpose |
 | --- | --- |
@@ -167,10 +172,10 @@ can still run ahead of JavaScript during main-thread stalls.
 
 | Symptom | Check |
 | --- | --- |
-| Nothing renders | Renderer initialized, host has a size, and the loop calls `metri.update()` then `dom.update()` |
+| Nothing renders | Renderer initialized, host has a size, and the loop calls `dom.update()` |
 | An animation gets overwritten | Animate a child of the tracked anchor, not its managed position or scale |
 | A CSS move is missed | Call `tracked.refresh()`; the measurement arrives asynchronously |
 | A clip leaves extra space | Use `clipPadding: 0` for an exact crop |
-| Objects drift with a custom scroller | Share the same scroll source through Metri and `createMetriCanvas()` |
+| Objects drift with a custom scroller | Ensure canvas positioning and measurements use matching scroll coordinates |
 | One pipeline shows another view's scene | Create separate scene-pass and effect graphs for each registration |
 | First appearance hitches | Load assets, then call `await dom.prepare()` before starting the loop |

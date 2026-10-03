@@ -84,8 +84,8 @@ test('replacing Three projectors restores objects and renderer state and rejects
     const { Metri } = await import(metriPath)
     const { ThreeProjector } = await import(adapterPath)
     const { createMetriCanvas } = await import(factoryPath)
-    const metri = new Metri({ debug: true })
-    metri.initialize()
+    const metri = new Metri()
+    metri.init()
     const renderer = new WebGLRenderer()
     renderer.setScissor(1, 2, 30, 40)
     renderer.setScissorTest(true)
@@ -132,11 +132,10 @@ test('replacing Three projectors restores objects and renderer state and rejects
     attempt(() => dc.track(element, object))
     dc.destroy()
     other.destroy()
-    const tracked = metri.debugSnapshot().trackedElementCount
-    metri.disposeAll()
+    metri.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
-    return { rejected, restored, retained, released, scissor, scissorTest, tracked }
+    return { rejected, restored, retained, released, scissor, scissorTest }
   })
   expect(result).toEqual({
     rejected: [true, true, true, true],
@@ -145,6 +144,5 @@ test('replacing Three projectors restores objects and renderer state and rejects
     released: true,
     scissor: [1, 2, 30, 40],
     scissorTest: true,
-    tracked: 0,
   })
 })

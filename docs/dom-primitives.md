@@ -9,21 +9,18 @@ your scene renders. For ordinary views and post-processing, start with
 
 ## Watch an element's bounds
 
-This standalone helper needs Metri but no Three.js. Its callback receives
+This standalone helper needs only PortalGL. Its callback receives
 viewport coordinates in CSS pixels, including updates caused by scrolling.
 
 ```ts title="watch-bounds.ts"
-import { Metri } from '@joycostudio/metri'
 import { TrackedElement, TrackingContext, type ViewportRect } from 'portalgl'
 
 export function watchBounds(
   element: HTMLElement,
   onBounds: (rect: ViewportRect | null) => void
 ) {
-  const metri = new Metri()
-  metri.initialize()
-  const source = new TrackingContext(metri)
-  const tracked = new TrackedElement({ source, metri, element })
+  const source = new TrackingContext()
+  const tracked = new TrackedElement({ source, element })
   const off = tracked.on('bounds', onBounds)
 
   return {
@@ -31,7 +28,6 @@ export function watchBounds(
     destroy() {
       off()
       source.destroy() // Also releases this source's trackers.
-      metri.disposeAll()
     },
   }
 }
@@ -56,29 +52,25 @@ For sticky elements, `tracked.state.pinned` tells you whether they are pinned.
 `state.active` means pinned for sticky elements and visible for ordinary elements;
 it is not a general visibility test.
 
-If your app already owns Metri, share it. With `autoUpdate: false`, call
-`metri.update()` and then `source.update()` in the app's frame loop. Destroy the
-source before disposing that shared Metri instance.
+Measurements and cleanup are automatic. Destroying the source also destroys its
+trackers; other PortalGL or compatible host Metri clients keep working.
 
 ## Use your existing renderer
 
-This helper accepts an initialized measurement source, your renderer, perspective
-camera, and a scene object. It works with classic `WebGLRenderer` as well as
-`WebGPURenderer`.
+This helper accepts your renderer, perspective camera, and a scene object. It
+works with classic `WebGLRenderer` as well as `WebGPURenderer`.
 
 ```ts title="track-object.ts"
-import type { Metri } from '@joycostudio/metri'
 import type { Object3D, PerspectiveCamera } from 'three'
 import { createMetriCanvas, ThreeProjector, type ThreeRenderer } from 'portalgl/three'
 
 export function trackObject(
-  metri: Metri,
   renderer: ThreeRenderer,
   camera: PerspectiveCamera,
   element: HTMLElement,
   object: Object3D
 ) {
-  const canvas = createMetriCanvas<ThreeProjector>({ metri, padding: 0.25 })
+  const canvas = createMetriCanvas<ThreeProjector>({ padding: 0.25 })
   canvas.setProjector(new ThreeProjector({ renderer, camera }))
   const binding = canvas.track(element, object, { fill: 0.7, clip: false })
 
@@ -107,10 +99,9 @@ Object.assign(renderer.domElement.style, {
   pointerEvents: 'none',
 })
 document.body.append(renderer.domElement)
-const tracking = trackObject(metri, renderer, camera, element, object)
+const tracking = trackObject(renderer, camera, element, object)
 
 renderer.setAnimationLoop((time) => {
-  metri.update()
   // Update camera controls here, before projection.
   tracking.update(time)
   renderer.render(scene, camera)

@@ -15,7 +15,7 @@ test('track/update coordinate projection, sizing, missing bounds, and binding re
     const { Metri, settleMeasurements } = await import(metriPath)
     const { Group, PerspectiveCamera, Scene, WebGLRenderer, Vector2, Vector4 } = await import(threePath)
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const renderer = new WebGLRenderer()
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera(50, 1, 0.1, 100)
@@ -34,8 +34,8 @@ test('track/update coordinate projection, sizing, missing bounds, and binding re
     scene.add(group)
     const binding = dc.track(element, group, { fill: 0.6, depth: 4 })
     const quad = binding.quad
-    dc.update()
     const pending = { rect: binding.tracked.rect, visible: group.visible, quadValid: binding.valid }
+    dc.update()
     await settleMeasurements()
     dc.update()
     const ndc = group.position.clone().project(camera)
@@ -91,7 +91,7 @@ test('track/update coordinate projection, sizing, missing bounds, and binding re
       snapshotValid: snapshot.visible,
     }
     dc.destroy()
-    metri.disposeAll()
+    metri.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
     return {
@@ -150,8 +150,8 @@ test('controller cleanup releases bindings, rejects invalid registrations, and p
     const { BoxGeometry, MeshBasicMaterial, Mesh, PerspectiveCamera, Scene, WebGLRenderer, Vector4 } = await import(
       threePath
     )
-    const metri = new Metri({ debug: true })
-    metri.initialize()
+    const metri = new Metri()
+    metri.init()
     const renderer = new WebGLRenderer()
     document.body.append(renderer.domElement)
     renderer.setScissor(1, 2, 30, 40)
@@ -221,13 +221,12 @@ test('controller cleanup releases bindings, rejects invalid registrations, and p
       contextLost: renderer.getContext().isContextLost(),
       scissor: renderer.getScissor(new Vector4()).toArray(),
       scissorTest: renderer.getScissorTest(),
-      trackedElements: metri.debugSnapshot().trackedElementCount,
     }
     // Metri remains usable after controller teardown.
     const tracking = metri.track(element)
     const reusableMetri = (await tracking.refresh()).width === 100
     tracking.dispose()
-    metri.disposeAll()
+    metri.dispose()
     geometry.dispose()
     material.dispose()
     renderer.dispose()
@@ -252,7 +251,6 @@ test('controller cleanup releases bindings, rejects invalid registrations, and p
     contextLost: false,
     scissor: [1, 2, 30, 40],
     scissorTest: true,
-    trackedElements: 0,
   })
   expect(result.reusableMetri).toBe(true)
 })

@@ -20,7 +20,7 @@ for (const backend of ['classic', 'webgpu', 'webgl2'] as const) {
         '<main style="height:3000px"><div id="target" style="position:absolute;left:100px;top:100px;width:300px;height:200px"></div></main>'
       const element = document.getElementById('target')!
       const metri = new Metri({ autoUpdate: false })
-      metri.initialize()
+      metri.init()
       const renderer =
         backend === 'classic'
           ? new T.WebGLRenderer({ alpha: true })
@@ -192,7 +192,7 @@ for (const backend of ['classic', 'webgpu', 'webgl2'] as const) {
       if (dc) dc.destroy()
       else dom.destroy()
       const cascade = last.destroyed && next.destroyed
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       material.dispose()
       renderer.dispose()

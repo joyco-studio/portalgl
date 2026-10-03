@@ -24,7 +24,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const root = document.querySelector<HTMLElement>('#root')!
       const hosts = ['a', 'b', 'c'].map((id) => document.getElementById(id)!)
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const initialTarget = renderer.getCanvasTarget()
@@ -147,7 +147,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           assetDisposals,
         })
       }
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       for (const material of materials) material.dispose()
       renderer.dispose()

@@ -1,4 +1,4 @@
-import type { Metri, RefreshEventCallback } from '@joycostudio/metri'
+import { Metri, type RefreshEventCallback } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
 import { findStickyAncestor, type ViewportRect } from './dynamic-canvas'
 import { observeStickyBounds } from './sticky-observer'
@@ -16,7 +16,7 @@ export interface TrackingSource {
   ): () => void
 }
 
-/** Standalone tracking for local canvases. Metri and the frame loop remain caller-owned. */
+/** Standalone tracking for local canvases. Measurements are managed automatically; the frame loop remains caller-owned. */
 export class TrackingContext
   extends TypedEmitter<{ frame: number; geometry: void; destroy: void }>
   implements TrackingSource
@@ -33,8 +33,13 @@ export class TrackingContext
   private readonly intersection: IntersectionObserver
   private _destroyed = false
 
-  constructor(private readonly metri: Metri) {
+  private readonly metri: Metri
+  private readonly ownsMetri: boolean
+
+  constructor(metri?: Metri) {
     super()
+    this.ownsMetri = !metri
+    this.metri = metri ?? new Metri()
     this.intersection = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const observation = this.visible.get(entry.target)
@@ -43,8 +48,14 @@ export class TrackingContext
         for (const cb of observation.listeners) cb(entry.isIntersecting)
       }
     })
-    metri.on('scroll', this.update)
-    metri.on('refresh', this.onRefresh)
+    try {
+      if (this.ownsMetri) this.metri.init()
+      this.metri.on('scroll', this.update)
+      this.metri.on('refresh', this.onRefresh)
+    } catch (error) {
+      this.destroy()
+      throw error
+    }
   }
 
   get destroyed(): boolean {
@@ -63,6 +74,7 @@ export class TrackingContext
 
   update = (): void => {
     if (this._destroyed) return
+    this.metri.update()
     const scrollY = this.metri.scroll.scrollY
     for (const { observer } of this.sticky.values()) observer.update(scrollY)
     this.emit('frame', scrollY)
@@ -147,6 +159,7 @@ export class TrackingContext
     this.intersection.disconnect()
     this.metri.off('scroll', this.update)
     this.metri.off('refresh', this.onRefresh)
+    if (this.ownsMetri) this.metri.dispose()
     this.off('frame')
     this.off('geometry')
     this.off('destroy')

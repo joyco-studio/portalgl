@@ -3,7 +3,9 @@
 Extracted from `joyco-studio/xyz` at `684e302c39dc8095cad2d429db9d19486f026067`.
 Originally ported from `joyco-studio/gl-sync`, including its ownership, clipping,
 and preparation regressions. Browser fixtures import the built PortalGL
-entrypoints; they do not alias those imports to source. Three.js and Metri resolve as external peers.
+entrypoints; they do not alias those imports to source. Three.js resolves as an
+external peer. PortalGL bundles its Metri dependency; the host fixture imports a
+separate copy to exercise automatic runtime sharing.
 
 Playwright starts a local Node server that bundles the fixtures with esbuild in
 memory. Shared chunks preserve dependency identity across fixture imports. The

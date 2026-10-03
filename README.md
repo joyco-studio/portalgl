@@ -5,7 +5,7 @@ scrolls. PortalGL handles DOM tracking, canvas positioning, object projection,
 and clipping while you own the scenes, assets, renderer, and animation loop.
 
 ```sh
-pnpm add portalgl @joycostudio/metri three
+pnpm add portalgl three
 ```
 
 Start with **[a complete rotating-card example](docs/getting-started.md)**.
@@ -23,16 +23,19 @@ Start with **[a complete rotating-card example](docs/getting-started.md)**.
 | `portalgl` or `portalgl/track` | Renderer-independent tracking and canvas coordination |
 | `portalgl/three` | ThreeDOM, ThreeProjector, and the tracking API |
 
-Metri v3+ powers element measurement; Three.js r184+ is needed for the Three.js
-integration. Both are optional peers. Core does not load React or Three.js.
+Metri is included and manages element measurement automatically. Compatible
+Metri 3.1+ clients in your app share its engine without extra setup. Three.js r184+
+is an optional peer needed for the Three.js integration. Core does not load React
+or Three.js.
 ESM, CommonJS, and TypeScript are supported; construct controllers in the browser.
 
 ## Moving from xyz
 
 Replace `@joycostudio/xyz/track` with `portalgl` (or `portalgl/track`), and import
 tracking-related Three.js APIs from `portalgl/three`. Move all tracking imports
-together; API names and lifecycle stay the same. Warmup, state primitives, and
-debug tools remain in xyz.
+together. Metri setup and passing a measurement client are no longer needed;
+PortalGL manages its own client. Warmup, state primitives, and debug tools remain
+in xyz.
 
 The engine was extracted from xyz commit `684e302c39dc8095cad2d429db9d19486f026067`.
 PortalGL has no runtime dependency on xyz; its dev dependency tests Warmup
