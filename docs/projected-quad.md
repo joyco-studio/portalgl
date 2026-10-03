@@ -6,6 +6,10 @@ description: Make a textured plane match an HTML rectangle.
 Use a projected quad for images, video textures, or plane-based shaders. Unlike a
 3D object binding, it matches the full width and height of the element.
 
+See the [GLSync quad images demo](https://glsync.joyco.studio/examples/quad-images)
+for image planes that follow HTML images as you scroll and resize, with custom
+fluid, edge-bending, and particle effects.
+
 ## Attach an image
 
 This helper uses the `dom` from [getting started](./getting-started.md) and an

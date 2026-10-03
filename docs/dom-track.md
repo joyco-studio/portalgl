@@ -14,6 +14,9 @@ Start with the renderer, Metri instance, and loop from [getting started](./getti
 A view changes the window onto a scene. An object binding changes an object's
 position and size inside a shared scene. You can use both on one coordinator.
 
+The [GLSync scene and views demo](https://glsync.joyco.studio/examples/scene-and-views)
+combines independent views with tracked objects in a shared scene.
+
 ## Add a view
 
 With your scene and a camera dedicated to this view:
@@ -102,6 +105,9 @@ For several objects that share lighting or effects, add more anchors to the same
 scene and call `world.track()` for each. Give separately clipped groups their own
 materials and stable program keys, as above. To allow an object to overflow its
 placeholder, pass `clip: false`; an ordinary `Group` then works too.
+
+Compare clipped and overflowing objects in the
+[GLSync shared scene demo](https://glsync.joyco.studio/examples/shared-scene).
 
 ## Reveal a view through another element
 
