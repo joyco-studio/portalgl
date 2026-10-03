@@ -32,7 +32,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         await renderer.init()
         const actualBackend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2'
         const metri = new Metri()
-        metri.initialize()
+        metri.init()
         document.body.innerHTML =
           '<div id="target" style="position:absolute;left:200px;top:100px;width:100px;height:100px"></div>'
         document.body.append(renderer.domElement)
@@ -90,7 +90,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           rejected = true
         }
         dc.destroy()
-        metri.disposeAll()
+        metri.dispose()
         material.dispose()
         geometry.dispose()
         renderer.dispose()

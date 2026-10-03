@@ -18,7 +18,7 @@ test('overlapping bindings release clipping independently in either binding and 
     document.body.innerHTML =
       '<div id="a" style="position:absolute;left:200px;top:200px;width:200px;height:100px"></div><div id="b" style="position:absolute;left:300px;top:200px;width:200px;height:100px"></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const renderer = new WebGLRenderer({ alpha: true })
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera()
@@ -96,7 +96,7 @@ test('overlapping bindings release clipping independently in either binding and 
         })
         dc.destroy()
       }
-    metri.disposeAll()
+    metri.dispose()
     geometry.dispose()
     material.dispose()
     renderer.dispose()
@@ -130,7 +130,7 @@ test('tracked windows clip pixels independently across DPR, padding, mode, scrol
     document.body.innerHTML =
       '<div style="height:2400px"><div id="a" style="position:absolute;left:200px;top:240px;width:120px;height:100px"></div><div id="b" style="position:absolute;left:400px;top:240px;width:120px;height:100px"></div></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const renderer = new WebGLRenderer({ alpha: true })
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera(50, 1, 0.1, 100)
@@ -216,7 +216,7 @@ test('tracked windows clip pixels independently across DPR, padding, mode, scrol
     renderer.render(scene, camera)
     const resized = { inside: pixel(230, 290), outside: pixel(270, 290) }
     dc.destroy()
-    metri.disposeAll()
+    metri.dispose()
     geometry.dispose()
     material.dispose()
     renderer.dispose()
@@ -248,7 +248,7 @@ test('clipping follows dynamic children, supports opt-out, and restores callback
     document.body.innerHTML =
       '<div id="target" style="position:absolute;left:200px;top:200px;width:100px;height:100px"></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const renderer = new WebGLRenderer({ alpha: true })
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera()
@@ -313,7 +313,7 @@ test('clipping follows dynamic children, supports opt-out, and restores callback
     const clippedAgain = drawOutside()
     dc.destroy()
     const destroyedRestored = mesh.onBeforeRender === before && mesh.onAfterRender === after
-    metri.disposeAll()
+    metri.dispose()
     geometry.dispose()
     material.dispose()
     renderer.dispose()

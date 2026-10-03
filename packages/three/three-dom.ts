@@ -1,4 +1,4 @@
-import type { Metri } from '@joycostudio/metri'
+import { Metri } from '@joycostudio/metri'
 import {
   CanvasTarget,
   Color,
@@ -169,8 +169,8 @@ interface FrameTick {
 export interface ThreeDOMOptions {
   /** Initialized renderer; Inspector's backend override must run before init(). */
   renderer: WebGPURenderer
-  /** Initialized measurement source. With autoUpdate:false, call metri.update() before each coordinator update/advance. */
-  metri: Metri
+  /** Optional custom measurement client; otherwise PortalGL manages one automatically. */
+  metri?: Metri
   /** Shared canvas containing block must start at document (0, 0). */
   container: HTMLElement
   /** Maximum device pixel ratio; positive and finite. Default: 2. */
@@ -209,6 +209,7 @@ export class ThreeDOM {
   private readonly tracking: TrackingContext | null
   private readonly renderer: WebGPURenderer
   private readonly metri: Metri
+  private readonly ownsMetri: boolean
   private readonly initialTarget: CanvasTarget
   private readonly initialParent: Node | null
   private readonly initialSibling: ChildNode | null
@@ -250,9 +251,9 @@ export class ThreeDOM {
   private destroyed = false
 
   /**
-   * Borrow an initialized renderer and measurement source without starting an animation loop.
+   * Borrow an initialized renderer and manage measurements without starting an animation loop.
    * Only one live coordinator may own a renderer; destroy it before creating a replacement.
-   * @param options - Renderer, measurement source, canvas container, and rendering limits.
+   * @param options - Renderer, canvas container, and rendering limits.
    * @throws {Error} If the renderer is uninitialized or already has a live coordinator.
    * @throws {RangeError} If maxPixelRatio is not positive and finite, or clipPadding is negative or non-finite.
    */
@@ -265,7 +266,9 @@ export class ThreeDOM {
     this.clearScene.name = 'Shared canvas clear'
     this.container = container
     this.renderer = renderer
-    this.metri = metri
+    this.ownsMetri = !metri
+    this.metri = metri ?? new Metri()
+    if (this.ownsMetri) this.metri.init()
     this.maxPixelRatio = maxPixelRatio
     this.mode = 'isWebGPUBackend' in renderer.backend ? 'multi-canvas' : 'shared-canvas'
     this.initialTarget = renderer.getCanvasTarget()
@@ -278,7 +281,7 @@ export class ThreeDOM {
     renderer.getScissor(this.initialScissor)
     renderer.getSize(this.initialSize)
     this.initialPixelRatio = renderer.getPixelRatio()
-    this.tracking = this.mode === 'multi-canvas' ? new TrackingContext(metri) : null
+    this.tracking = this.mode === 'multi-canvas' ? new TrackingContext(this.metri) : null
     if (this.mode === 'shared-canvas') this.ensureSharedCanvas()
     owners.add(renderer)
   }
@@ -640,7 +643,6 @@ export class ThreeDOM {
    * @throws {RangeError} If time is non-finite and the call is not ignored.
    * @example
    * renderer.setAnimationLoop((time) => {
-   *   metri.update()
    *   dom.update(time)
    * })
    * @see {@link ThreeDOM.advance} for manual animation between placement and rendering.
@@ -703,6 +705,7 @@ export class ThreeDOM {
    */
   advance(time = performance.now()): void {
     if (this.destroyed) return
+    this.metri.update()
     this.syncCanvasPadding()
     this.tracking?.update()
     this.sharedCanvas?.update(time)
@@ -1155,7 +1158,7 @@ export class ThreeDOM {
 
   /**
    * Unregister all views/scenes, remove tracking and callbacks, and restore borrowed canvas/camera state.
-   * Disposes coordinator-owned targets and effects; the renderer, Metri, scene assets, and registered
+   * Disposes coordinator-owned targets and effects; the renderer, any supplied Metri client, scene assets, and registered
    * pipelines remain caller-owned. Stop the application's loop before disposal.
    * Safe to call repeatedly. Resource releases during prepare() are deferred until that operation settles.
    * Activity-listener failures do not prevent cleanup of the remaining registrations.
@@ -1176,6 +1179,7 @@ export class ThreeDOM {
     this.release(() => owners.delete(this.renderer))
     this.tracking?.destroy()
     this.sharedCanvas?.destroy()
+    if (this.ownsMetri) this.release(() => this.metri.dispose())
     if (this.sharedCanvas)
       this.release(() => {
         const canvas = this.initialTarget.domElement as HTMLCanvasElement

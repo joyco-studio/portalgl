@@ -1,5 +1,5 @@
 import { TypedEmitter } from './emitter'
-import type { Metri } from '@joycostudio/metri'
+import { Metri } from '@joycostudio/metri'
 import type { Projector } from './projector'
 import { TrackedElement } from './tracked-element'
 import { ScrollPrediction } from './scroll-prediction'
@@ -21,7 +21,7 @@ export interface CanvasGeometry {
 }
 
 export interface DynamicCanvasOptions {
-  /** Initialized measurement source for track(); createMetriCanvas also wires scroll/resize. */
+  /** Optional custom measurement client; otherwise managed automatically. */
   metri?: Metri
   canvas?: HTMLCanvasElement
   /** Fullscreen measurement ruler; does not establish a nested scroll root. */
@@ -118,7 +118,8 @@ export type DynamicCanvasEvents = {
  * Geometry uses CSS pixels and is cached until the viewport source refreshes.
  */
 export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter<DynamicCanvasEvents> {
-  private readonly metri?: Metri
+  private readonly metri: Metri
+  private readonly ownsMetri: boolean
   private _projector: P | null = null
   private readonly scrollGetter: () => number
   private readonly scrollListener: (cb: () => void) => () => void
@@ -150,7 +151,6 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
     if (typeof window === 'undefined') {
       throw new Error('Construct DynamicCanvas in a browser after the DOM mounts.')
     }
-    this.metri = opts.metri
     this._viewportElement = opts.viewportElement ?? window
     this.scrollGetter = opts.scrollGetter ?? (() => window.scrollY)
     this.scrollListener = opts.scrollListener ?? defaultScrollListener
@@ -165,6 +165,10 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
     this.resolvedPadding = this._padding
     this._predictSticky = opts.predictSticky ?? 1
     this.validatePredictSticky(this._predictSticky)
+
+    this.ownsMetri = !opts.metri
+    this.metri = opts.metri ?? new Metri()
+    if (this.ownsMetri) this.metri.init()
 
     this.subscribeViewport()
     this.refresh()
@@ -259,7 +263,6 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
     this.assertAlive()
     const projector = this._projector
     if (!projector || projector.destroyed) throw new Error('Set a live projector before tracking objects.')
-    if (!this.metri) throw new Error('Provide an initialized Metri instance to track elements.')
     const tracked = new TrackedElement({ dc: this, metri: this.metri, element })
     try {
       return projector.bind(tracked, args[0], args[1]) as ReturnType<P['bind']>
@@ -272,6 +275,7 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
   /** Call before rendering in the application's existing loop. */
   update(time = performance.now()): void {
     if (this._destroyed) return
+    this.metri.update()
     this.tickScrollOffset(time)
     this._projector?.update()
   }
@@ -497,6 +501,7 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
     this.bindCanvas(null)
     this._destroyed = true
     this.emit('destroy', this)
+    if (this.ownsMetri) this.metri.dispose()
     this.off('mode')
     this.off('geometry')
     this.off('update')

@@ -20,7 +20,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       document.body.innerHTML = '<main id="root" style="position:relative;height:800px"></main>'
       const root = document.getElementById('root')!
       const metri = new Metri({ autoUpdate: false })
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: root })
@@ -77,7 +77,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         return { prepared, beforeReveal, afterReveal: draws, pixels }
       } finally {
         dom.destroy()
-        metri.disposeAll()
+        metri.dispose()
         geometry.dispose()
         material.dispose()
         renderer.dispose()
@@ -106,7 +106,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       for (const cancel of [false, true]) {
         document.body.innerHTML = '<div id="host" style="width:200px;height:100px"></div>'
         const metri = new Metri({ autoUpdate: false })
-        metri.initialize()
+        metri.init()
         const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
         await renderer.init()
         const dom = new ThreeDOM({ renderer, metri, container: document.body })
@@ -176,7 +176,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         results.push({ cancel, beforeRelease, events, pausedDraws, aspect: camera.aspect })
         warmup.dispose()
         dom.destroy()
-        metri.disposeAll()
+        metri.dispose()
         geometry.dispose()
         material.dispose()
         renderer.dispose()
@@ -215,7 +215,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         window.scrollTo(0, 0)
         const root = document.getElementById('root')!
         const metri = new Metri({ autoUpdate: false })
-        metri.initialize()
+        metri.init()
         const renderer = new WebGPURenderer({ forceWebGL: backend === 'webgl2', alpha: true, antialias: true })
         await renderer.init()
         const dom = new ThreeDOM({ renderer, metri, container: root })
@@ -330,7 +330,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           timings,
         })
         dom.destroy()
-        metri.disposeAll()
+        metri.dispose()
         geometry.dispose()
         for (const material of materials) material.dispose()
         renderer.dispose()
@@ -371,7 +371,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         document.body.innerHTML = '<div id="root"><div id="host" style="width:100px;height:100px"></div></div>'
         const root = document.getElementById('root')!
         const metri = new Metri({ autoUpdate: false })
-        metri.initialize()
+        metri.init()
         const renderer = new WebGPURenderer({ forceWebGL: backend === 'webgl2', alpha: true })
         await renderer.init()
         const dom = new ThreeDOM({ renderer, metri, container: root })
@@ -430,7 +430,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           canvases: root.querySelectorAll('canvas').length,
           rulers: document.querySelectorAll('[data-heim-viewport]').length,
         })
-        metri.disposeAll()
+        metri.dispose()
         geometry.dispose()
         material.dispose()
         renderer.dispose()

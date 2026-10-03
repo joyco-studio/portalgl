@@ -20,7 +20,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           document.body.innerHTML =
             '<main><div style="width:100px;height:100px"></div><div style="width:100px;height:100px"></div></main>'
           const metri = new Metri()
-          metri.initialize()
+          metri.init()
           const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
           await renderer.init()
           const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -52,7 +52,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
           failing = false
           dom.update(1016)
           dom.destroy()
-          metri.disposeAll()
+          metri.dispose()
           renderer.dispose()
           return { reported, deltas }
         },
@@ -83,7 +83,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         <div id="other" style="width:160px;height:80px"></div>
       </main>`
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -171,7 +171,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const mode = dom.mode
       dom.destroy()
       dom.update(10048)
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return {
         mode,
@@ -215,7 +215,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const { Metri, settleMeasurements } = await import(metriPath)
       document.body.innerHTML = '<main></main>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -248,7 +248,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       dom.update(1016)
       const active = world.active
       dom.destroy()
-      metri.disposeAll()
+      metri.dispose()
       geometry.dispose()
       material.dispose()
       renderer.dispose()
@@ -268,7 +268,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const { Metri, settleMeasurements } = await import(metriPath)
       document.body.innerHTML = '<main><div id="host" style="width:100px;height:100px"></div></main>'
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
       const dom = new ThreeDOM({ renderer, metri, container: document.querySelector('main')! })
@@ -326,7 +326,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       dom.update(1048)
       dom.update(1064)
       const empty = dom.registrations.length === 0
-      metri.disposeAll()
+      metri.dispose()
       renderer.dispose()
       return { events, reported, empty, prepareRejected: await prepareRejected }
     }, backend)

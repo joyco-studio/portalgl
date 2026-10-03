@@ -35,7 +35,7 @@ test('lookahead changes canvas mode without predicting tracker bounds or pinned 
     for (const frames of [undefined, false, 0, 0.5, 1, 2, 3]) {
       window.scrollTo(0, 280)
       const metri = new Metri()
-      metri.initialize()
+      metri.init()
       const dc = new DynamicCanvas({ metri, predictSticky: frames })
       dc.setProjector(new ThreeProjector({ renderer, camera }))
       const object = new Group()
@@ -56,7 +56,7 @@ test('lookahead changes canvas mode without predicting tracker bounds or pinned 
         actual: element.getBoundingClientRect().top + 100,
       })
       dc.destroy()
-      metri.disposeAll()
+      metri.dispose()
     }
     renderer.dispose()
     renderer.forceContextLoss()

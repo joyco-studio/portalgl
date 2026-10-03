@@ -17,17 +17,15 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
       const { ThreeDOM } = await import(adapterPath)
       const metriPath = '/tests/track/fixtures/metri.ts'
-      const { Metri, settleMeasurements } = await import(metriPath)
+      const { settleMeasurements } = await import(metriPath)
       document.body.innerHTML = `<div id="root" style="height:2400px">
         <div id="view" style="position:absolute;left:100px;top:100px;width:200px;height:200px"></div>
       </div>`
       const root = document.getElementById('root')!
       const host = document.getElementById('view')!
-      const metri = new Metri()
-      metri.initialize()
       const renderer = new WebGPURenderer({ alpha: true, forceWebGL: backend === 'webgl2' })
       await renderer.init()
-      const dom = new ThreeDOM({ renderer, metri, container: root })
+      const dom = new ThreeDOM({ renderer, container: root })
       const geometry = new PlaneGeometry(10, 10)
       const material = new MeshBasicNodeMaterial({ color: 'red' })
       const scene = new Scene()
@@ -50,7 +48,6 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         return clear(...args)
       }
       const frame = () => {
-        metri.update()
         dom.advance()
         const before = renders
         dom.render()
@@ -109,7 +106,6 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       const sharedRemovedIdle = frame()
       const mode = dom.mode
       dom.destroy()
-      metri.disposeAll()
       geometry.dispose()
       material.dispose()
       renderer.dispose()

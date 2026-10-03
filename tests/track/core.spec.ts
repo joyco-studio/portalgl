@@ -195,7 +195,7 @@ test('pinned-at-mount state, layout refresh, bounds events, and teardown stay co
     const { createMetriCanvas } = await import(adapterPath)
     const { Metri, settleMeasurements } = await import(metriPath)
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const dc = createMetriCanvas({ metri })
     const target = document.querySelector<HTMLElement>('#target')!
     const tracked = new TrackedElement({ dc, metri, element: target })
@@ -226,7 +226,7 @@ test('pinned-at-mount state, layout refresh, bounds events, and teardown stay co
     }
     const rulers = document.querySelectorAll('[data-heim-viewport]').length
     tracked.destroy()
-    metri.disposeAll()
+    metri.dispose()
     return { mounted, width, boundsEvents, afterRefresh, destroyed, rulers }
   })
   expect(result.mounted).toEqual({ pinned: true, active: true, top: 80, sameElement: true, mode: 'fixed' })
@@ -248,7 +248,7 @@ test('cached bounds follow scrolling, sticky unpinning, and element rebinding', 
     document.body.innerHTML =
       '<div id="normal" style="height:200px;width:300px;margin-top:200px"></div><section style="height:1000px"><div id="sticky" style="position:sticky;top:80px;height:200px;width:300px"></div></section><div style="height:2000px"></div>'
     const metri = new Metri()
-    metri.initialize()
+    metri.init()
     const dc = createMetriCanvas({ metri })
     const normal = document.querySelector<HTMLElement>('#normal')!
     const sticky = document.querySelector<HTMLElement>('#sticky')!
@@ -276,7 +276,7 @@ test('cached bounds follow scrolling, sticky unpinning, and element rebinding', 
     await settleMeasurements()
     const rebound = tracker.rect.top === normal.getBoundingClientRect().top
     dc.destroy()
-    metri.disposeAll()
+    metri.dispose()
     return { scrolling, pinned, unpinned, detached, rebound }
   })
   expect(result.scrolling.top).toBe(result.scrolling.actual)

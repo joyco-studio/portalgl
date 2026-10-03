@@ -6,11 +6,15 @@ description: Render a rotating cube inside an HTML card.
 ## Install
 
 ```sh
-pnpm add portalgl @joycostudio/metri three
+pnpm add portalgl three
 ```
 
-Use Metri v3 or later and Three.js r184 or later. Run the setup below in the
-browser after your HTML exists; imports themselves are safe during server rendering.
+Use Three.js r184 or later. PortalGL includes Metri and manages measurements
+automatically. If your app already uses a compatible Metri 3.1+ client, the
+measurement engine is shared automatically.
+
+Run the setup below in the browser after your HTML exists; imports themselves
+are safe during server rendering.
 
 ## Give the view a size
 
@@ -32,7 +36,6 @@ Save this as `mount-card.ts`. It creates a view, starts one animation loop, and
 returns a function to call when the card is removed.
 
 ```ts title="mount-card.ts"
-import { Metri } from '@joycostudio/metri'
 import { ThreeDOM } from 'portalgl/three'
 import {
   BoxGeometry,
@@ -47,9 +50,7 @@ export async function mountCard(element: HTMLElement) {
   const renderer = new WebGPURenderer({ alpha: true, antialias: true })
   await renderer.init()
 
-  const metri = new Metri({ autoUpdate: false })
-  metri.initialize()
-  const dom = new ThreeDOM({ renderer, metri, container: document.body })
+  const dom = new ThreeDOM({ renderer, container: document.body })
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(45, 1, 0.1, 100)
@@ -72,7 +73,6 @@ export async function mountCard(element: HTMLElement) {
   function destroy() {
     renderer.setAnimationLoop(null)
     dom.destroy()
-    metri.disposeAll()
     geometry.dispose()
     material.dispose()
     renderer.dispose()
@@ -86,7 +86,6 @@ export async function mountCard(element: HTMLElement) {
   }
 
   renderer.setAnimationLoop((time) => {
-    metri.update()
     dom.update(time)
   })
 
@@ -113,15 +112,14 @@ when available and can fall back to WebGL2.
 | Call | When |
 | --- | --- |
 | `await dom.prepare()` | Optional, before starting the loop: prepare the first draw of sized views |
-| `metri.update(); dom.update(time)` | Each frame: measure, position, animate, and render |
+| `dom.update(time)` | Each frame: measure, position, animate, and render |
 | `dom.destroy()` | On teardown: release views and tracking; dispose your own assets separately |
 
 `delta` in `onFrame` is in seconds. Offscreen views pause their animation and
 rendering automatically. Keep the main loop running so they can become active again.
 
-For an existing application, reuse its initialized renderer, Metri instance, and
-loop. Register additional content on the same `ThreeDOM` instance; each view
-needs its own camera.
+For an existing application, reuse its initialized renderer and loop. Register
+additional content on the same `ThreeDOM` instance; each view needs its own camera.
 
 Next: [views and 3D objects](./dom-track.md), [image planes](./projected-quad.md),
 or [post-processing](./dom-pipelines.md).
