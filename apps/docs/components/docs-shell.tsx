@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { DocsNavigation } from '@/components/docs-navigation'
 import { JoycoLogo } from '@/components/joyco-logo'
+import { PackageBadge } from '@/components/package-badge'
 import { Cluster } from '@/components/ui/cluster'
 
 export function DocsShell({ tree, children }: { tree: Root; children: ReactNode }) {
@@ -25,12 +26,18 @@ export function DocsShell({ tree, children }: { tree: Root; children: ReactNode 
           <DocsNavigation nodes={tree.children} />
 
           <Cluster wrap className="mt-8 gap-4 font-mono text-xs text-muted-foreground">
-            <a
+            <PackageBadge
               href="https://www.npmjs.com/package/portalgl"
-              className="bg-transparent hocus:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              npm ↗
-            </a>
+              src="https://img.shields.io/npm/v/portalgl/latest?label=npm&color=0344DC&labelColor=white"
+              alt="PortalGL latest npm version"
+              fallback="npm version unavailable"
+            />
+            <PackageBadge
+              href="https://bundlejs.com/?q=portalgl&treeshake=%5B*%5D"
+              src="https://deno.bundlejs.com/badge?q=portalgl&treeshake=[*]"
+              alt="PortalGL gzipped bundle size"
+              fallback="gzip unavailable"
+            />
             <a
               href="https://github.com/joyco-studio/portalgl"
               className="bg-transparent hocus:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
