@@ -1,9 +1,10 @@
 import { TypedEmitter } from './emitter'
-import { Metri, isViewportAnchored } from '@joycostudio/metri'
+import { Metri } from '@joycostudio/metri'
 import type { Projector } from './projector'
 import { TrackedElement } from './tracked-element'
 import { ScrollPrediction } from './scroll-prediction'
 import { observeStickyBounds } from './sticky-observer'
+import { resolveAnchoring } from './anchoring'
 
 export type DynamicCanvasMode = 'absolute' | 'fixed'
 
@@ -427,7 +428,7 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
    * Observe an element. The class picks the canvas mode and the detection
    * mechanism from the element itself:
    *
-   *  - Has a `position: sticky` ancestor → request `'fixed'` while pinned,
+   *  - Has a `position: sticky` ancestor (and is not itself fixed) → request `'fixed'` while pinned,
    *    or shortly before entry when predictSticky is enabled; otherwise request
    *    `'absolute'` while the observed element intersects the viewport.
    *  - Is laid out against the viewport through `position: fixed` → request
@@ -453,8 +454,7 @@ export class DynamicCanvas<P extends Projector = Projector> extends TypedEmitter
     const prev = this.observers.get(id)
     if (prev) prev()
 
-    const sticky = findStickyAncestor(el)
-    const anchored = !sticky && isViewportAnchored(el)
+    const { fixed: anchored, sticky } = resolveAnchoring(el)
     let visible = false
     let fixed = false
     const request = () => this.requestMode(id, fixed || (anchored && visible) ? 'fixed' : visible ? 'absolute' : null)

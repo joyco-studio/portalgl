@@ -1,6 +1,7 @@
 import { Metri, type RefreshEventCallback } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
-import { findStickyAncestor, type ViewportRect } from './dynamic-canvas'
+import type { ViewportRect } from './dynamic-canvas'
+import { resolveAnchoring } from './anchoring'
 import { observeStickyBounds } from './sticky-observer'
 
 /** The lifecycle a tracker needs; no canvas, projection, or render scheduling. */
@@ -88,7 +89,7 @@ export class TrackingContext
   ): () => void {
     if (this._destroyed) throw new Error('TrackingContext has been destroyed.')
     this.observers.get(id)?.()
-    const ancestor = findStickyAncestor(el)
+    const ancestor = resolveAnchoring(el).sticky
     let release: () => void
     if (ancestor) {
       let entry = this.sticky.get(ancestor)

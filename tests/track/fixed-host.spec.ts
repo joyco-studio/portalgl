@@ -114,3 +114,109 @@ test('webgl2: a view on a fixed host keeps drawing after scrolling', async ({ pa
   expect(errors).toEqual([])
   expect(result).toEqual([0, 1200, 3000].map((y) => ({ y, active: true, drew: true, real: 112, tracked: 112 })))
 })
+
+test('fixed hosts inside a sticky ancestor stay fixed in both tracking sources', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const trackPath = '/tests/track/fixtures/track.ts'
+    const { TrackedElement, TrackingContext, createMetriCanvas } = await import(trackPath)
+    const metriPath = '/tests/track/fixtures/metri.ts'
+    const { Metri, settleMeasurements } = await import(metriPath)
+    // Sticky does not contain fixed descendants: the host stays put while its wrapper pins and unpins.
+    document.body.innerHTML = `<main style="height:4000px">
+      <section style="height:1000px">
+        <div style="position:sticky;top:0;height:200px">
+          <div id="host" style="position:fixed;top:112px;left:40px;width:200px;height:120px"></div>
+        </div>
+      </section>
+    </main>`
+    const metri = new Metri()
+    metri.init()
+    const dc = createMetriCanvas({ metri })
+    const context = new TrackingContext(metri)
+    const element = document.getElementById('host')!
+    const trackers = {
+      canvas: new TrackedElement({ dc, metri, element }),
+      context: new TrackedElement({ source: context, metri, element }),
+    }
+    await settleMeasurements()
+    const settle = () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    const samples = []
+    // Pinned, then scrolled past the section so the sticky wrapper leaves the viewport.
+    for (const y of [0, 500, 2000]) {
+      window.scrollTo(0, y)
+      await settle()
+      dc.tickScrollOffset()
+      context.update()
+      samples.push({
+        y,
+        mode: dc.mode,
+        real: Math.round(element.getBoundingClientRect().top),
+        canvas: Math.round(trackers.canvas.rect.top),
+        context: Math.round(trackers.context.rect.top),
+        stickyKind: trackers.canvas.state.stickyKind || trackers.context.state.stickyKind,
+      })
+    }
+    trackers.canvas.destroy()
+    trackers.context.destroy()
+    context.destroy()
+    dc.destroy()
+    return samples
+  })
+  expect(result).toEqual(
+    [0, 500, 2000].map((y) => ({ y, mode: 'fixed', real: 112, canvas: 112, context: 112, stickyKind: false }))
+  )
+})
+
+test('hosts that switch between fixed and in-flow at a breakpoint keep tracking', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await page.evaluate(async () => {
+    const trackPath = '/tests/track/fixtures/track.ts'
+    const { TrackedElement, createMetriCanvas } = await import(trackPath)
+    const metriPath = '/tests/track/fixtures/metri.ts'
+    const { Metri, settleMeasurements } = await import(metriPath)
+    document.body.innerHTML = `<style>
+        #host { position: fixed; top: 112px; left: 40px; width: 200px; height: 120px }
+        @media (max-width: 800px) { #host { position: absolute; top: 1300px } }
+      </style>
+      <main style="height:4000px"><div id="host"></div></main>`
+    const metri = new Metri()
+    metri.init()
+    const dc = createMetriCanvas({ metri })
+    const element = document.getElementById('host')!
+    const tracked = new TrackedElement({ dc, metri, element })
+    await settleMeasurements()
+    const settle = () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    Object.assign(window, {
+      sample: async (y: number) => {
+        // Resize handling is asynchronous; let it settle before scrolling.
+        await settle()
+        await settle()
+        window.scrollTo(0, y)
+        await settle()
+        dc.tickScrollOffset()
+        return {
+          y,
+          mode: dc.mode,
+          real: Math.round(element.getBoundingClientRect().top),
+          tracked: Math.round(tracked.rect.top),
+        }
+      },
+    })
+  })
+  const sample = (y: number) =>
+    page.evaluate((y) => (window as unknown as { sample: (y: number) => Promise<unknown> }).sample(y), y)
+  const wide = await sample(1200)
+  await page.setViewportSize({ width: 700, height: 800 })
+  const narrow = [await sample(1200), await sample(1000)]
+  await page.setViewportSize({ width: 1000, height: 800 })
+  const wideAgain = await sample(1500)
+  expect(wide).toEqual({ y: 1200, mode: 'fixed', real: 112, tracked: 112 })
+  // In-flow at the narrow breakpoint: visible at document top 1300, so the canvas rides the page.
+  expect(narrow).toEqual([
+    { y: 1200, mode: 'absolute', real: 100, tracked: 100 },
+    { y: 1000, mode: 'absolute', real: 300, tracked: 300 },
+  ])
+  expect(wideAgain).toEqual({ y: 1500, mode: 'fixed', real: 112, tracked: 112 })
+})

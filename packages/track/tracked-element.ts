@@ -1,6 +1,7 @@
-import { Metri, isViewportAnchored, type Tracking } from '@joycostudio/metri'
+import { Metri, type Tracking } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
-import { findStickyAncestor, type DynamicCanvas, type ViewportRect } from './dynamic-canvas'
+import type { DynamicCanvas, ViewportRect } from './dynamic-canvas'
+import { resolveAnchoring } from './anchoring'
 import type { TrackingSource } from './tracking-context'
 export type { ViewportRect } from './dynamic-canvas'
 
@@ -96,7 +97,7 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.setState({ el, active: false, stickyKind: false, pinned: false })
     if (!el) return
     this.tracking = this.metri.track(el, this.handleRefresh)
-    this.offGeometry = this.source.on('geometry', this.measure)
+    this.offGeometry = this.source.on('geometry', this.handleGeometry)
     this.offFrame = this.source.on('frame', (scrollY) => {
       if (!this.sticky && !this.fixed && scrollY !== this.lastScroll) this.recompute(scrollY)
     })
@@ -111,8 +112,9 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.offObserve?.()
     this.offObserve = null
     // Initialize before observe(): sticky detection invokes its callback synchronously.
-    this.sticky = findStickyAncestor(el)
-    this.fixed = !this.sticky && isViewportAnchored(el)
+    const anchoring = resolveAnchoring(el)
+    this.fixed = anchoring.fixed
+    this.sticky = anchoring.sticky
     this.setState({ el, active: false, pinned: false, stickyKind: !!this.sticky })
     this.setScrollAttached(!this.sticky && !this.fixed)
     this.measure()
@@ -171,6 +173,15 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     void this.tracking?.refresh().catch((error) => {
       if (error.name !== 'AbortError') throw error
     })
+  }
+
+  /** Breakpoints can change positioning; rediscover only when the tracking strategy changes. */
+  private handleGeometry = (): void => {
+    const el = this.el
+    if (!el) return
+    const { fixed, sticky } = resolveAnchoring(el)
+    if (fixed !== this.fixed || sticky !== this.sticky) this.refresh()
+    else this.measure()
   }
 
   private recompute = (scrollY = this.metri.scroll.scrollY): void => {
