@@ -154,7 +154,7 @@ are also exported from `portalgl/three`; they do not manage your render loop.
 
 ## Supported layouts
 
-Use vertical page scrolling, top-pinned sticky elements, perspective cameras,
+Use vertical page scrolling, top-pinned sticky elements, `position: fixed` hosts, perspective cameras,
 and non-overlapping rectangular views. Shared canvases must start at document
 origin; projected objects need an untransformed parent.
 
