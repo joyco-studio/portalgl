@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@joycostudio/metri':
-        specifier: https://pkg.pr.new/@joycostudio/metri@4ff03d2
-        version: https://pkg.pr.new/@joycostudio/metri@4ff03d2(@types/react@19.2.14)(react@19.2.4)
+        specifier: https://pkg.pr.new/@joycostudio/metri@cd3de41
+        version: https://pkg.pr.new/@joycostudio/metri@cd3de41(@types/react@19.2.14)(react@19.2.4)
       tiny-emitter:
         specifier: ^2.1.0
         version: 2.1.0
@@ -26,7 +26,7 @@ importers:
         version: 9.39.4
       '@joycostudio/xyz':
         specifier: 1.2.0
-        version: 1.2.0(@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@4ff03d2(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)
+        version: 1.2.0(@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@cd3de41(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.63.0
@@ -944,8 +944,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@4ff03d2':
-    resolution: {integrity: sha512-kXvdnk5UMgdtD6/ZF6Tf7DAOlBeeHopykk0OTzM1rnYH4PPjsx3EZ6FmqFN2XwbVGRXGuFQg8NUB+CERwqSxWw==, tarball: https://pkg.pr.new/@joycostudio/metri@4ff03d2}
+  '@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@cd3de41':
+    resolution: {integrity: sha512-BuQd/xlWGYEpaCMu2+vmnySXBt7GrQ1/N2XJvww1jINB0+aqnPLPiE8dTK5bdJ5ChVGmLi2BsEeGbRvPq7eDxA==, tarball: https://pkg.pr.new/@joycostudio/metri@cd3de41}
     version: 3.1.0
     peerDependencies:
       react: '>=16.8.0'
@@ -4854,7 +4854,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 20.19.39
 
-  '@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@4ff03d2(@types/react@19.2.14)(react@19.2.4)':
+  '@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@cd3de41(@types/react@19.2.14)(react@19.2.4)':
     dependencies:
       '@radix-ui/react-slot': 1.3.3(@types/react@19.2.14)(react@19.2.4)
       react: 19.2.4
@@ -4867,12 +4867,12 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  '@joycostudio/xyz@1.2.0(@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@4ff03d2(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)':
+  '@joycostudio/xyz@1.2.0(@joycostudio/metri@https://pkg.pr.new/@joycostudio/metri@cd3de41(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)':
     dependencies:
       react: 19.2.4
       tiny-emitter: 2.1.0
     optionalDependencies:
-      '@joycostudio/metri': https://pkg.pr.new/@joycostudio/metri@4ff03d2(@types/react@19.2.14)(react@19.2.4)
+      '@joycostudio/metri': https://pkg.pr.new/@joycostudio/metri@cd3de41(@types/react@19.2.14)(react@19.2.4)
       three: 0.185.1
 
   '@jridgewell/gen-mapping@0.3.13':
