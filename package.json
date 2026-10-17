@@ -90,7 +90,7 @@
     }
   },
   "dependencies": {
-    "@joycostudio/metri": "https://pkg.pr.new/@joycostudio/metri@cd3de41",
+    "@joycostudio/metri": "^3.1.1",
     "tiny-emitter": "^2.1.0"
   }
 }
