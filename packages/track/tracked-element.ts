@@ -1,6 +1,7 @@
 import { Metri, type Tracking } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
-import { findStickyAncestor, type DynamicCanvas, type ViewportRect } from './dynamic-canvas'
+import type { DynamicCanvas, ViewportRect } from './dynamic-canvas'
+import { resolveAnchoring } from './anchoring'
 import type { TrackingSource } from './tracking-context'
 export type { ViewportRect } from './dynamic-canvas'
 
@@ -50,6 +51,8 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
   private offFrame: (() => void) | null = null
   private scrollAttached = false
   private sticky: HTMLElement | null = null
+  /** position: fixed host; Metri caches it in viewport space, so scroll never moves it. */
+  private fixed = false
   private stickyOffset = { left: 0, top: 0 }
   private lastScroll: number | undefined
 
@@ -94,9 +97,9 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.setState({ el, active: false, stickyKind: false, pinned: false })
     if (!el) return
     this.tracking = this.metri.track(el, this.handleRefresh)
-    this.offGeometry = this.source.on('geometry', this.measure)
+    this.offGeometry = this.source.on('geometry', this.handleGeometry)
     this.offFrame = this.source.on('frame', (scrollY) => {
-      if (!this.sticky && scrollY !== this.lastScroll) this.recompute(scrollY)
+      if (!this.sticky && !this.fixed && scrollY !== this.lastScroll) this.recompute(scrollY)
     })
     this.refresh()
   }
@@ -109,9 +112,11 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.offObserve?.()
     this.offObserve = null
     // Initialize before observe(): sticky detection invokes its callback synchronously.
-    this.sticky = findStickyAncestor(el)
+    const anchoring = resolveAnchoring(el)
+    this.fixed = anchoring.fixed
+    this.sticky = anchoring.sticky
     this.setState({ el, active: false, pinned: false, stickyKind: !!this.sticky })
-    this.setScrollAttached(!this.sticky)
+    this.setScrollAttached(!this.sticky && !this.fixed)
     this.measure()
     this.offObserve = this.source.observe(
       this.id,
@@ -170,14 +175,25 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     })
   }
 
+  /** Breakpoints can change positioning; rediscover only when the tracking strategy changes. */
+  private handleGeometry = (): void => {
+    const el = this.el
+    if (!el) return
+    const { fixed, sticky } = resolveAnchoring(el)
+    if (fixed !== this.fixed || sticky !== this.sticky) this.refresh()
+    else this.measure()
+  }
+
   private recompute = (scrollY = this.metri.scroll.scrollY): void => {
     this.lastScroll = scrollY
     const doc = this.tracking?.bounds
+    // Metri reports fixed hosts' document bounds against its own live scroll; undo exactly that offset.
+    const offset = this.fixed ? this.metri.scroll : { scrollX: 0, scrollY }
     this.setRect(
       doc
         ? {
-            left: doc.left,
-            top: doc.top - scrollY,
+            left: doc.left - offset.scrollX,
+            top: doc.top - offset.scrollY,
             width: doc.width,
             height: doc.height,
           }
@@ -226,6 +242,7 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.tracking?.dispose()
     this.tracking = null
     this.sticky = null
+    this.fixed = false
     this.lastScroll = undefined
     this.setRect(null)
   }

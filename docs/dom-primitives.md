@@ -52,6 +52,11 @@ For sticky elements, `tracked.state.pinned` tells you whether they are pinned.
 `state.active` means pinned for sticky elements and visible for ordinary elements;
 it is not a general visibility test.
 
+`position: fixed` hosts (or hosts inside a fixed ancestor) keep their viewport
+rectangle while the page scrolls, and pin a shared canvas while visible. A fixed
+host inside a `transform`, `filter`, or `contain` ancestor scrolls with the page,
+as CSS lays it out.
+
 Measurements and cleanup are automatic. Destroying the source also destroys its
 trackers; other PortalGL controllers keep working.
 

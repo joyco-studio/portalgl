@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@joycostudio/metri':
-        specifier: ^3.1.0
-        version: 3.1.0(@types/react@19.2.14)(react@19.2.4)
+        specifier: ^3.1.1
+        version: 3.1.1(@types/react@19.2.14)(react@19.2.4)
       tiny-emitter:
         specifier: ^2.1.0
         version: 2.1.0
@@ -26,7 +26,7 @@ importers:
         version: 9.39.4
       '@joycostudio/xyz':
         specifier: 1.2.0
-        version: 1.2.0(@joycostudio/metri@3.1.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)
+        version: 1.2.0(@joycostudio/metri@3.1.1(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.63.0
@@ -944,8 +944,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@joycostudio/metri@3.1.0':
-    resolution: {integrity: sha512-wKhEKvqGTZn5gQuG4vZI5kJon9H8Gt+plQTkNWcWkTCEcI0IINLLdP3JK5YCO39MBuq19ObDimc7ybA4GVBcHw==}
+  '@joycostudio/metri@3.1.1':
+    resolution: {integrity: sha512-aPSXrtrovw8hMkrgs/RiPFe71aPJdsN+mw2ng9hxtLfcK9xC/g2P2Iu78LJIMIFkbnAz+h8+sNdNOtoTZmVYKw==}
     peerDependencies:
       react: '>=16.8.0'
 
@@ -4852,7 +4852,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 20.19.39
 
-  '@joycostudio/metri@3.1.0(@types/react@19.2.14)(react@19.2.4)':
+  '@joycostudio/metri@3.1.1(@types/react@19.2.14)(react@19.2.4)':
     dependencies:
       '@radix-ui/react-slot': 1.3.3(@types/react@19.2.14)(react@19.2.4)
       react: 19.2.4
@@ -4865,12 +4865,12 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  '@joycostudio/xyz@1.2.0(@joycostudio/metri@3.1.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)':
+  '@joycostudio/xyz@1.2.0(@joycostudio/metri@3.1.1(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(three@0.185.1)':
     dependencies:
       react: 19.2.4
       tiny-emitter: 2.1.0
     optionalDependencies:
-      '@joycostudio/metri': 3.1.0(@types/react@19.2.14)(react@19.2.4)
+      '@joycostudio/metri': 3.1.1(@types/react@19.2.14)(react@19.2.4)
       three: 0.185.1
 
   '@jridgewell/gen-mapping@0.3.13':
