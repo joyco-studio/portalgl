@@ -251,7 +251,11 @@ function byStacking(a: ViewPass, b: ViewPass): number {
   const first = a.view.tracked.el
   const second = b.view.tracked.el
   if (!first || !second || first === second) return 0
-  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  const position = first.compareDocumentPosition(second)
+  // Hosts in different trees (separate shadow roots) have no document order to compare: the browser's
+  // answer is arbitrary, so leave them to registration order.
+  if (position & Node.DOCUMENT_POSITION_DISCONNECTED) return 0
+  return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 }
 
 function checkedOrder(value: number): number {

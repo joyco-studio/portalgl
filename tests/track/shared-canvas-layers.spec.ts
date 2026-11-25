@@ -327,3 +327,54 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     ).toEqual([RED, BLUE, BLUE])
   })
 }
+
+test('webgl2: equal-order views in separate shadow roots stack in registration order', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3181/tests/track/fixtures/')
+  const draw = (first: 'red' | 'blue') =>
+    page.evaluate(async (first) => {
+      const threePath = '/tests/track/fixtures/webgpu.ts'
+      const { Color, PerspectiveCamera, Scene, WebGPURenderer } = await import(threePath)
+      const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
+      const { ThreeDOM } = await import(adapterPath)
+      const metriPath = '/tests/track/fixtures/metri.ts'
+      const { settleMeasurements } = await import(metriPath)
+      // Each view's host lives in its own shadow root: no document order between them.
+      document.body.style.background = 'white'
+      document.body.innerHTML = `<div id="root" style="height:1600px">
+        <div id="red-shell" style="position:absolute;left:100px;top:100px;width:200px;height:200px"></div>
+        <div id="blue-shell" style="position:absolute;left:200px;top:200px;width:200px;height:200px"></div>
+      </div>`
+      const host = (id: string) => {
+        const shadow = document.getElementById(id)!.attachShadow({ mode: 'open' })
+        shadow.innerHTML = '<div style="position:absolute;inset:0"></div>'
+        return shadow.firstElementChild as HTMLElement
+      }
+      const hosts = { red: host('red-shell'), blue: host('blue-shell') }
+      const renderer = new WebGPURenderer({ alpha: true, forceWebGL: true })
+      await renderer.init()
+      const dom = new ThreeDOM({ renderer, container: document.getElementById('root')! })
+      for (const color of first === 'red' ? (['red', 'blue'] as const) : (['blue', 'red'] as const)) {
+        const scene = new Scene()
+        scene.background = new Color(color)
+        dom.addView(hosts[color], { scene, camera: new PerspectiveCamera() })
+      }
+      await settleMeasurements()
+      dom.advance()
+      dom.render()
+      const steps = window as unknown as Record<string, () => void>
+      steps.disposeShadow = () => {
+        dom.destroy()
+        renderer.dispose()
+      }
+    }, first)
+  // Where the two overlap, the view registered last is on top, whichever it is.
+  for (const [first, top] of [
+    ['red', BLUE],
+    ['blue', RED],
+  ] as const) {
+    await draw(first)
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    expect(await sample(page, [[250, 250]])).toEqual([top])
+    await page.evaluate(() => (window as unknown as Record<string, () => void>).disposeShadow())
+  }
+})
