@@ -32,14 +32,21 @@ export class ThreeDOMOutput {
   private height = 0
   private pixelRatio = 0
 
-  constructor(private readonly overlay: boolean) {
+  /**
+   * @param overlay - A shared scene: always cleared to transparent, whatever the renderer's clear color.
+   * @param composite - Blend over the destination (premultiplied) instead of replacing its pixels.
+   */
+  constructor(
+    private readonly overlay: boolean,
+    composite = overlay
+  ) {
     this.material.depthTest = false
     this.material.depthWrite = false
     // Preserve premultiplied display-space pixels verbatim, including graphs that
     // deliberately call renderOutput before their final effect (e.g. FXAA).
     this.material.fragmentNode = texture(this.output.texture)
-    this.material.blending = overlay ? CustomBlending : NoBlending
-    this.material.transparent = overlay
+    this.material.blending = composite ? CustomBlending : NoBlending
+    this.material.transparent = composite
     this.material.blendSrc = this.material.blendSrcAlpha = OneFactor
     this.material.blendDst = this.material.blendDstAlpha = OneMinusSrcAlphaFactor
   }

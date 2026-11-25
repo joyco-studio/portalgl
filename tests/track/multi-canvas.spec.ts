@@ -163,7 +163,8 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         [0, 0, 0, 0],
       ])
       expect(cycle.resizedPixels[4]).toEqual([255, 0, 0, 255])
-      expect(cycle.coloredBackground[3]).toEqual(backend === 'webgl2' ? [255, 0, 255, 255] : [0, 0, 0, 0])
+      // Outside the views the page shows through on both backends: the clear color fills each view only.
+      expect(cycle.coloredBackground[3]).toEqual([0, 0, 0, 0])
       expect(cycle.removedPixels[0]).toEqual([0, 0, 0, 0])
       expect(cycle.removedPixels[2]).toEqual([0, 255, 0, 255])
       expect(cycle.visibleDraws).toBe(2)

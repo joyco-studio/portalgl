@@ -26,7 +26,7 @@ body { margin: 0; }
 ```
 
 Use a host with no padding or border. Add decoration to a wrapper instead.
-Keep the canvas container at the document's top-left; this example uses `document.body`.
+The container holds the WebGL2 fallback's shared canvas; this example uses `document.body`.
 
 ## Mount a scene
 
@@ -103,7 +103,8 @@ const unmount = await mountCard(card)
 
 Scroll or resize the page: the view follows its host. `ThreeDOM` creates the
 canvas and updates the camera's aspect ratio. `WebGPURenderer` uses native WebGPU
-when available and can fall back to WebGL2.
+when available and can fall back to WebGL2, where every view shares one canvas
+(see [WebGL2 fallback](./reference.md#webgl2-fallback-one-canvas)).
 
 ## The three calls to remember
 
