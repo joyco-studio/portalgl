@@ -217,14 +217,17 @@ function containsFixed(style: CSSStyleDeclaration): boolean {
 /**
  * How the shared canvas can follow the page from `container`, where it is placed from its
  * containing block. 'absolute': that block is the document, or a box at the document's origin
- * that scrolls with it, spans the viewport's width and doesn't clip, so the canvas can scroll with
- * the page. 'fixed': anywhere else it stays fixed to the viewport. 'unsupported': a transformed,
+ * that scrolls with it and spans the viewport's width, with nothing from it up clipping, so the
+ * canvas can scroll with the page. 'fixed': anywhere else it stays fixed to the viewport. 'unsupported': a transformed,
  * filtered or contained ancestor places even a fixed canvas from its own box.
  */
 function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupported' {
   let block: HTMLElement | null = null
   // A sticky or fixed box anywhere above moves against the document, carrying its descendants.
   let pinned = false
+  // Overflow on the containing box or any box above it clips the canvas as it translates with the page
+  // (not <body>: its overflow goes to the viewport).
+  let clipped = false
   for (let element: HTMLElement | null = container; element; element = element.parentElement) {
     if (element === document.documentElement) break
     const style = getComputedStyle(element)
@@ -232,11 +235,11 @@ function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupp
     if (containsFixed(style)) return 'unsupported'
     if (style.position === 'sticky' || style.position === 'fixed') pinned = true
     if (!block && style.position !== 'static') block = element
+    if (block && element !== document.body && (style.overflowX !== 'visible' || style.overflowY !== 'visible'))
+      clipped = true
   }
-  if (pinned) return 'fixed'
+  if (pinned || clipped) return 'fixed'
   if (!block) return 'absolute'
-  const style = getComputedStyle(block)
-  if (style.overflowX !== 'visible' || style.overflowY !== 'visible') return 'fixed'
   const rect = block.getBoundingClientRect()
   const left = rect.left + block.clientLeft + window.scrollX
   const top = rect.top + block.clientTop + window.scrollY

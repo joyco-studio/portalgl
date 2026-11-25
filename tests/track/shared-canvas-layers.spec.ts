@@ -254,6 +254,9 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
       <div id="narrow" style="position:absolute;left:0;top:0;width:300px;height:500px"></div>
       <div style="position:sticky;top:0;height:100px"><div id="inSticky"></div></div>
       <div style="transform:translateX(0)"><div id="transformed"></div></div>
+      <div style="position:absolute;left:0;top:0;width:100%;height:500px;overflow:hidden">
+        <div id="clippedAbove" style="position:relative"></div>
+      </div>
     </div>`
     const renderer = new WebGPURenderer({ alpha: true, forceWebGL: true })
     await renderer.init()
@@ -263,7 +266,7 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
     await settleMeasurements()
     const modes: Record<string, string> = {}
     let pending = ''
-    for (const id of ['plain', 'clipping', 'narrow', 'inSticky', 'transformed', 'root']) {
+    for (const id of ['plain', 'clipping', 'narrow', 'inSticky', 'transformed', 'clippedAbove', 'root']) {
       dom.setContainer(document.getElementById(id)!)
       if (id === 'plain') pending = `${renderer.domElement.parentElement!.id}>${dom.container.id}`
       dom.advance()
@@ -282,6 +285,8 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
     narrow: 'fixed',
     inSticky: 'fixed',
     transformed: 'fixed',
+    // A box at the origin that doesn't clip, inside one that does.
+    clippedAbove: 'fixed',
     root: 'absolute',
   })
   expect(warnings.filter((text) => text.includes('transformed, filtered or contained'))).toHaveLength(1)
