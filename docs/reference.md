@@ -170,8 +170,10 @@ child of the container, at `z-index: 1` unless you style `renderer.domElement`.
   between two of them. To show views that live inside a layer with its own `z-index` (a
   hero band, a modal), move the canvas there with `dom.setContainer(layer)`.
 - From a container that can't scroll it with the page (positioned away from the
-  document's top-left, inside a sticky or fixed box, clipping, or narrower than the
-  viewport) the canvas stays fixed to the viewport and follows the scroll on the next frame.
+  document's top-left, inside a sticky or fixed box, clipped by a box smaller than the page,
+  or narrower than the viewport) the canvas stays fixed to the viewport and follows the scroll
+  on the next frame. An `overflow: clip` box covering the whole page (to keep the canvas from
+  lengthening it) is fine.
 - Each view draws into its own target before it is composited, which costs memory per
   view on this path. Scene hooks that render elsewhere must restore the previous render
   target (`renderer.getRenderTarget()`), not `null`.

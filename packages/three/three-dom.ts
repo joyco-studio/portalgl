@@ -217,8 +217,8 @@ function containsFixed(style: CSSStyleDeclaration): boolean {
 /**
  * How the shared canvas can follow the page from `container`, where it is placed from its
  * containing block. 'absolute': that block is the document, or a box at the document's origin
- * that scrolls with it and spans the viewport's width, with nothing from it up clipping, so the
- * canvas can scroll with the page. 'fixed': anywhere else it stays fixed to the viewport. 'unsupported': a transformed,
+ * that scrolls with it and spans the viewport's width, with nothing from it up clipping inside the
+ * page, so the canvas can scroll with the page. 'fixed': anywhere else it stays fixed to the viewport. 'unsupported': a transformed,
  * filtered or contained ancestor places even a fixed canvas from its own box.
  */
 function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupported' {
@@ -227,7 +227,7 @@ function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupp
   let pinned = false
   // Overflow on the containing box or any box above it clips the canvas as it translates with the page
   // (not <body>: its overflow goes to the viewport).
-  let clipped = false
+  const clips: HTMLElement[] = []
   for (let element: HTMLElement | null = container; element; element = element.parentElement) {
     if (element === document.documentElement) break
     const style = getComputedStyle(element)
@@ -236,15 +236,30 @@ function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupp
     if (style.position === 'sticky' || style.position === 'fixed') pinned = true
     if (!block && style.position !== 'static') block = element
     if (block && element !== document.body && (style.overflowX !== 'visible' || style.overflowY !== 'visible'))
-      clipped = true
+      clips.push(element)
   }
-  if (pinned || clipped) return 'fixed'
+  if (pinned) return 'fixed'
   if (!block) return 'absolute'
+  // A clip covering the whole page (the usual guard against the oversized canvas lengthening it) only
+  // trims the canvas's overscan past the page's ends; a smaller one cuts the canvas inside the page.
+  if (!clips.every(coversPage)) return 'fixed'
   const rect = block.getBoundingClientRect()
   const left = rect.left + block.clientLeft + window.scrollX
   const top = rect.top + block.clientTop + window.scrollY
   const atOrigin = Math.abs(left) < 0.5 && Math.abs(top) < 0.5
   return atOrigin && block.clientWidth >= document.documentElement.clientWidth ? 'absolute' : 'fixed'
+}
+
+/** Whether a box covers the whole scrollable page: from the document's origin to its full width and height. */
+function coversPage(box: HTMLElement): boolean {
+  const rect = box.getBoundingClientRect()
+  const page = document.documentElement
+  return (
+    rect.left + window.scrollX <= 0.5 &&
+    rect.top + window.scrollY <= 0.5 &&
+    rect.right + window.scrollX >= page.clientWidth - 0.5 &&
+    rect.bottom + window.scrollY >= page.scrollHeight - 0.5
+  )
 }
 
 /** Shared-canvas draw order: by order, then the hosts' document order, then registration order (a stable sort). */
@@ -607,7 +622,7 @@ export class ThreeDOM {
    * fallback's). Its place in the page decides which layers it paints over and under, so put it in
    * the layer its views belong to, such as a section with its own z-index or a modal. From a
    * container that can't scroll it with the page (positioned away from the document's origin,
-   * sticky or fixed, clipping, or narrower than the viewport) PortalGL keeps it fixed to the
+   * sticky or fixed, clipped by a box smaller than the page, or narrower than the viewport) PortalGL keeps it fixed to the
    * viewport, so it follows the scroll on the next frame. PortalGL gives the canvas `z-index: 1`
    * only if it has none when created; style `renderer.domElement` to change it. The move lands at
    * the next frame boundary (`advance()` or `update()`), together with the canvas's new position.

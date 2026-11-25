@@ -257,6 +257,7 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
       <div style="position:absolute;left:0;top:0;width:100%;height:500px;overflow:hidden">
         <div id="clippedAbove" style="position:relative"></div>
       </div>
+      <div style="position:absolute;inset:0;overflow:clip"><div id="clipsPage"></div></div>
     </div>`
     const renderer = new WebGPURenderer({ alpha: true, forceWebGL: true })
     await renderer.init()
@@ -266,7 +267,7 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
     await settleMeasurements()
     const modes: Record<string, string> = {}
     let pending = ''
-    for (const id of ['plain', 'clipping', 'narrow', 'inSticky', 'transformed', 'clippedAbove', 'root']) {
+    for (const id of ['plain', 'clipping', 'narrow', 'inSticky', 'transformed', 'clippedAbove', 'clipsPage', 'root']) {
       dom.setContainer(document.getElementById(id)!)
       if (id === 'plain') pending = `${renderer.domElement.parentElement!.id}>${dom.container.id}`
       dom.advance()
@@ -287,6 +288,8 @@ test('webgl2: the shared canvas scrolls with the page only from containers that 
     transformed: 'fixed',
     // A box at the origin that doesn't clip, inside one that does.
     clippedAbove: 'fixed',
+    // A clip over the whole page only trims the canvas's overscan past its ends.
+    clipsPage: 'absolute',
     root: 'absolute',
   })
   expect(warnings.filter((text) => text.includes('transformed, filtered or contained'))).toHaveLength(1)
