@@ -165,7 +165,8 @@ child of the container, at `z-index: 1` unless you style `renderer.domElement`.
 
 - Overlapping views blend over each other, as WebGPU's separate canvases do. They stack
   by `order` (higher on top), then by their hosts' document order. Set `order` where your
-  hosts' `z-index` disagrees with document order.
+  hosts' `z-index` disagrees with document order. Hosts in separate shadow roots have no
+  document order between them: each tree stacks above the trees whose hosts drew before it.
 - The canvas is one layer of the page: DOM can sit above or below all of its views, not
   between two of them. To show views that live inside a layer with its own `z-index` (a
   hero band, a modal), move the canvas there with `dom.setContainer(layer)`.
@@ -173,7 +174,8 @@ child of the container, at `z-index: 1` unless you style `renderer.domElement`.
   document's top-left, inside a sticky or fixed box, clipped by a box smaller than the page,
   or narrower than the viewport) the canvas stays fixed to the viewport and follows the scroll
   on the next frame. An `overflow: clip` box covering the whole page (to keep the canvas from
-  lengthening it) is fine.
+  lengthening it) is fine. PortalGL checks again when the page or those boxes change size,
+  so content that loads below such a clip pins the canvas too.
 - Each view draws into its own target before it is composited, which costs memory per
   view on this path. Scene hooks that render elsewhere must restore the previous render
   target (`renderer.getRenderTarget()`), not `null`.

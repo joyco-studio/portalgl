@@ -1,4 +1,4 @@
-import { Metri } from '@joycostudio/metri'
+import { Metri, type Tracking } from '@joycostudio/metri'
 import {
   CanvasTarget,
   Color,
@@ -49,7 +49,8 @@ export interface ThreeView extends ThreeActivity {
   /**
    * Where this view stacks among the others on the WebGL2 fallback's shared canvas: higher draws
    * on top; equal values follow the hosts' document order, as the page stacks WebGPU's canvases
-   * when no z-index separates them. Set it when your hosts' z-index disagrees with document order.
+   * when no z-index separates them (hosts in separate shadow roots stack by tree, in the order
+   * their trees first drew). Set it when your hosts' z-index disagrees with document order.
    * It never interleaves with the DOM (one canvas sits at one place in the page; see
    * {@link ThreeDOM.setContainer}) and native WebGPU, where each view has its own canvas inside
    * its host, ignores it. Finite; changes take effect on the next render.
@@ -161,6 +162,8 @@ interface ViewPass {
   needsClear: boolean
   viewport: Vector4
   scissor: Vector4
+  /** Rank of the host's tree (document or shadow root) on the shared canvas; set before each sort. */
+  treeRank: number
 }
 
 interface ScenePass {
@@ -221,7 +224,7 @@ function containsFixed(style: CSSStyleDeclaration): boolean {
  * page, so the canvas can scroll with the page. 'fixed': anywhere else it stays fixed to the viewport. 'unsupported': a transformed,
  * filtered or contained ancestor places even a fixed canvas from its own box.
  */
-function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupported' {
+function canvasPlacement(container: HTMLElement, watch: HTMLElement[] = []): 'absolute' | 'fixed' | 'unsupported' {
   let block: HTMLElement | null = null
   // A sticky or fixed box anywhere above moves against the document, carrying its descendants.
   let pinned = false
@@ -240,6 +243,8 @@ function canvasPlacement(container: HTMLElement): 'absolute' | 'fixed' | 'unsupp
   }
   if (pinned) return 'fixed'
   if (!block) return 'absolute'
+  // From here the answer depends on sizes: the page's, the clipping boxes' and the block's.
+  watch.push(document.documentElement, block, ...clips)
   // A clip covering the whole page (the usual guard against the oversized canvas lengthening it) only
   // trims the canvas's overscan past the page's ends; a smaller one cuts the canvas inside the page.
   if (!clips.every(coversPage)) return 'fixed'
@@ -262,18 +267,18 @@ function coversPage(box: HTMLElement): boolean {
   )
 }
 
-/** Shared-canvas draw order: by order, then the hosts' document order, then registration order (a stable sort). */
+/**
+ * Shared-canvas draw order: by order, then by the hosts' trees, then by document order within a tree.
+ * Separate trees (shadow roots) have no document order between them, so each tree keeps the rank it
+ * got when one of its hosts first drew: one total order, whichever views draw this frame.
+ */
 function byStacking(a: ViewPass, b: ViewPass): number {
-  const order = a.view.order - b.view.order
+  const order = a.view.order - b.view.order || a.treeRank - b.treeRank
   if (order) return order
   const first = a.view.tracked.el
   const second = b.view.tracked.el
   if (!first || !second || first === second) return 0
-  const position = first.compareDocumentPosition(second)
-  // Hosts in different trees (separate shadow roots) have no document order to compare: the browser's
-  // answer is arbitrary, so leave them to registration order.
-  if (position & Node.DOCUMENT_POSITION_DISCONNECTED) return 0
-  return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 }
 
 function checkedOrder(value: number): number {
@@ -308,6 +313,8 @@ export class ThreeDOM {
   /** This coordinator's own mode request on the shared canvas, for its container. */
   private readonly containerRequest = {}
   private offContainerRefresh: (() => void) | null = null
+  /** Boxes whose size decides the placement, tracked to place the canvas again when one resizes. */
+  private readonly placementWatch = new Map<HTMLElement, { tracking: Tracking; width: number; height: number }>()
   private warnedContainer: HTMLElement | null = null
   private readonly tracking: TrackingContext | null = null
   private readonly renderer: WebGPURenderer
@@ -329,6 +336,8 @@ export class ThreeDOM {
   private readonly viewList: ThreeView[] = []
   private readonly sceneList: ThreeScene[] = []
   private readonly viewPasses: ViewPass[] = []
+  private readonly treeRanks = new WeakMap<Node, number>()
+  private nextTreeRank = 0
   private readonly scenePasses: ScenePass[] = []
   private readonly clearPasses: ViewPass[] = []
   private readonly activityChanges: RegistrationActivity[] = []
@@ -554,6 +563,7 @@ export class ThreeDOM {
         needsClear: false,
         viewport: new Vector4(),
         scissor: new Vector4(),
+        treeRank: 0,
       },
       onFrame
     )
@@ -674,7 +684,9 @@ export class ThreeDOM {
 
   /** Scroll the shared canvas with the page only where its container allows it. */
   private placeSharedCanvas(): void {
-    const placement = canvasPlacement(this._container)
+    const watch: HTMLElement[] = []
+    const placement = canvasPlacement(this._container, watch)
+    this.watchPlacement(watch)
     if (placement === 'unsupported' && this.warnedContainer !== this._container) {
       this.warnedContainer = this._container
       console.warn(
@@ -682,6 +694,31 @@ export class ThreeDOM {
       )
     }
     this._sharedCanvas?.requestMode(this.containerRequest, placement === 'absolute' ? null : 'fixed')
+  }
+
+  /**
+   * Track the boxes a placement read, so content loading below a page-wide clip (or anything else
+   * resizing them) places the canvas again. Resize observers deliver these: no per-frame layout reads.
+   */
+  private watchPlacement(elements: readonly HTMLElement[]): void {
+    for (const [element, watched] of this.placementWatch) {
+      if (elements.includes(element)) continue
+      watched.tracking.dispose()
+      this.placementWatch.delete(element)
+    }
+    for (const element of elements) {
+      if (this.placementWatch.has(element)) continue
+      // Sizes as this placement saw them (layout is fresh), so the first delivery only counts if it differs.
+      const { width, height } = element.getBoundingClientRect()
+      const watched = { tracking: null as unknown as Tracking, width, height }
+      watched.tracking = this.metri.track(element, (bounds) => {
+        if (Math.abs(bounds.width - watched.width) < 0.5 && Math.abs(bounds.height - watched.height) < 0.5) return
+        watched.width = bounds.width
+        watched.height = bounds.height
+        if (!this.destroyed) this.placeSharedCanvas()
+      })
+      this.placementWatch.set(element, watched)
+    }
   }
 
   private assertCameraAvailable(camera: PerspectiveCamera): void {
@@ -1121,7 +1158,19 @@ export class ThreeDOM {
       if (prepare) this.viewPasses.push(entry)
     }
     // One canvas draws its views one over another, as the page stacks WebGPU's canvases.
-    if (prepare && this.mode === 'shared-canvas') this.viewPasses.sort(byStacking)
+    if (prepare && this.mode === 'shared-canvas') {
+      for (const pass of this.viewPasses) pass.treeRank = this.treeRank(pass.view.tracked.el)
+      this.viewPasses.sort(byStacking)
+    }
+  }
+
+  /** A tree's stacking rank: the order its hosts first drew in, so hosts in one tree stay together. */
+  private treeRank(host: HTMLElement | null): number {
+    if (!host) return Number.MAX_SAFE_INTEGER
+    const tree = host.getRootNode()
+    let rank = this.treeRanks.get(tree)
+    if (rank === undefined) this.treeRanks.set(tree, (rank = this.nextTreeRank++))
+    return rank
   }
 
   private renderFrame(): void {
@@ -1358,6 +1407,7 @@ export class ThreeDOM {
     this.release(() => owners.delete(this.renderer))
     this.tracking?.destroy()
     this.offContainerRefresh?.()
+    this.watchPlacement([])
     this.sharedCanvas?.destroy()
     if (this.ownsMetri) this.release(() => this.metri.dispose())
     if (this.sharedCanvas)

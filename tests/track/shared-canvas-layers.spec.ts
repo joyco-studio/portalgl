@@ -386,3 +386,99 @@ test('webgl2: equal-order views in separate shadow roots stack in registration o
     await page.evaluate(() => (window as unknown as Record<string, () => void>).disposeShadow())
   }
 })
+
+test('webgl2: shadow-root hosts keep one stacking order whichever views draw', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3181/tests/track/fixtures/')
+  await page.evaluate(async () => {
+    const threePath = '/tests/track/fixtures/webgpu.ts'
+    const { Color, PerspectiveCamera, Scene, WebGPURenderer } = await import(threePath)
+    const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
+    const { ThreeDOM } = await import(adapterPath)
+    const metriPath = '/tests/track/fixtures/metri.ts'
+    const { settleMeasurements } = await import(metriPath)
+    // A precedes C in the document; B's host sits in a shadow root, registered between them.
+    document.body.style.background = 'white'
+    document.body.innerHTML = `<div id="root" style="height:1600px">
+      <div id="a" style="position:absolute;left:100px;top:100px;width:200px;height:200px"></div>
+      <div id="c" style="position:absolute;left:200px;top:200px;width:200px;height:200px"></div>
+      <div id="b-shell" style="position:absolute;left:300px;top:300px;width:200px;height:200px"></div>
+    </div>`
+    const shadow = document.getElementById('b-shell')!.attachShadow({ mode: 'open' })
+    shadow.innerHTML = '<div style="position:absolute;inset:0"></div>'
+    const renderer = new WebGPURenderer({ alpha: true, forceWebGL: true })
+    await renderer.init()
+    const dom = new ThreeDOM({ renderer, container: document.getElementById('root')! })
+    const view = (host: HTMLElement, color: string) => {
+      const scene = new Scene()
+      scene.background = new Color(color)
+      return dom.addView(host, { scene, camera: new PerspectiveCamera() })
+    }
+    view(document.getElementById('c')!, 'blue')
+    const b = view(shadow.firstElementChild as HTMLElement, 'lime')
+    view(document.getElementById('a')!, 'red')
+    const frame = async () => {
+      await settleMeasurements()
+      dom.advance()
+      dom.render()
+      await new Promise(requestAnimationFrame)
+    }
+    await frame()
+    window.layers = {
+      render: () => {
+        b.destroy()
+        void frame()
+      },
+      dispose: () => {
+        dom.destroy()
+        renderer.dispose()
+      },
+    }
+  })
+  // C over A by document order; B's tree, first drawn after the document's, over both.
+  expect(
+    await sample(page, [
+      [250, 250],
+      [350, 350],
+    ])
+  ).toEqual([BLUE, [0, 255, 0, 255]])
+  // Without B, A and C keep their order.
+  await page.evaluate(() => window.layers.render())
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await sample(page, [[250, 250]])).toEqual([BLUE])
+  await page.evaluate(() => window.layers.dispose())
+})
+
+test('webgl2: placement follows the page when content loads below a page-wide clip', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3181/tests/track/fixtures/')
+  const modes = await page.evaluate(async () => {
+    const threePath = '/tests/track/fixtures/webgpu.ts'
+    const { PerspectiveCamera, Scene, WebGPURenderer } = await import(threePath)
+    const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
+    const { ThreeDOM } = await import(adapterPath)
+    const metriPath = '/tests/track/fixtures/metri.ts'
+    const { settleMeasurements } = await import(metriPath)
+    // The clip covers the whole page at first; content then loads below it.
+    document.body.innerHTML = `<div id="clip" style="position:absolute;left:0;top:0;width:100%;height:1000px;overflow:clip">
+        <div id="host" style="position:absolute;left:0;top:0;width:200px;height:200px"></div>
+      </div>
+      <div id="content" style="height:1000px"></div>`
+    const renderer = new WebGPURenderer({ alpha: true, forceWebGL: true })
+    await renderer.init()
+    const dom = new ThreeDOM({ renderer, container: document.getElementById('clip')! })
+    dom.addView(document.getElementById('host')!, { scene: new Scene(), camera: new PerspectiveCamera() })
+    const content = document.getElementById('content')!
+    const modes: string[] = []
+    for (const height of ['1000px', '3000px', '1000px']) {
+      content.style.height = height
+      await settleMeasurements()
+      dom.advance()
+      dom.render()
+      modes.push(dom.sharedCanvas!.mode)
+    }
+    dom.destroy()
+    renderer.dispose()
+    return modes
+  })
+  // Once the page outgrows the clip, the clip would cut the scrolling canvas: pin it, and release it after.
+  expect(modes).toEqual(['absolute', 'fixed', 'absolute'])
+})
