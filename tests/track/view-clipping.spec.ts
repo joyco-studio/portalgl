@@ -269,7 +269,8 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     expect(result.scrolling.resizes).toBe(0)
     expect(result.scrolling.steadyReads).toBe(0)
     expect(result.scrolling.hiddenClears).toBe(0)
-    expect(result.preparedAlpha).toBe(backend === 'webgpu' ? 0 : 64)
+    // The renderer's clear color fills each view only, so outside them the page shows on both backends.
+    expect(result.preparedAlpha).toBe(0)
     for (const sample of result.samples) {
       expect(sample.draws, `hero at scroll ${sample.y}`).toBe(sample.y < 600 ? 1 : 0)
       expect(sample.otherDraws).toBe(1)
@@ -278,7 +279,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
       expect(sample.clearAlpha).toBe(0.25)
       expect(sample.clears).toBe(backend === 'webgpu' && sample.y !== 1200 ? 1 : 0)
       if (backend === 'webgpu') expect(sample.inset).toBe('')
-      const clearedAlpha = backend === 'webgpu' ? 0 : 64
+      const clearedAlpha = 0
       expect(sample.pixels[0][3]).toBe(sample.y < 600 ? 255 : clearedAlpha)
       expect(sample.pixels[1][3]).toBe(clearedAlpha)
       expect(sample.pixels[2][3]).toBe(clearedAlpha)
@@ -295,7 +296,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     expect(result.paddingResizeCount).toBe(0)
     expect(result.rejectedPadding).toEqual([true, true, true])
     expect(result.missingPaddedDraws).toBe(0)
-    const emptyAlpha = backend === 'webgpu' ? 0 : 64
+    const emptyAlpha = 0
     expect(result.paddingSamples.map((sample) => sample.draws)).toEqual([1, 1, 1, 0, 1])
     expect(result.paddingSamples[0].alpha.slice(0, 3)).toEqual([emptyAlpha, emptyAlpha, emptyAlpha])
     expect(result.paddingSamples[1].alpha.slice(0, 3)).toEqual([255, 255, 255])
@@ -330,7 +331,8 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     expect(await page.evaluate(() => window.cleanupClippingTest())).toEqual({
       clipDestroyed: true,
       canvases: 0,
-      disposals: backend === 'webgpu' ? 2 : 0,
+      // Each view's own canvas target on WebGPU; each view's output sizing target on the shared canvas.
+      disposals: 2,
     })
     expect(errors).toEqual([])
   })

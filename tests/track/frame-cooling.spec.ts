@@ -76,7 +76,7 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
         idle.push(frame())
       }
       const idleClears = clears - beforeIdleClears
-      // Changing the view-only fallback background must invalidate a cooled canvas.
+      // The renderer's clear color fills only the views' rectangles, so changing it leaves a cooled canvas clear.
       renderer.setClearColor('lime', 1)
       const backgroundChange = frame()
       const backgroundPixel = view.canvas ? null : pixel()
@@ -136,25 +136,27 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     }, backend)
     const shared = backend === 'webgl2'
     expect(result.mode).toBe(shared ? 'shared-canvas' : 'multi-canvas')
-    expect(result.visible).toBe(shared ? 2 : 1)
+    // Shared: the canvas's clear, then the view into its own target and its composite onto the canvas.
+    expect(result.visible).toBe(shared ? 3 : 1)
     expect(result.visiblePixel).toEqual([255, 0, 0, 255])
     expect(result.leaving).toBe(shared ? 1 : 0)
     if (shared) expect(result.clearedPixel).toEqual([0, 0, 0, 0])
     expect(result.idle).toEqual([0, 0, 0, 0, 0])
     expect(result.idleClears).toBe(0)
-    expect(result.backgroundChange).toBe(shared ? 1 : 0)
-    if (shared) expect(result.backgroundPixel).toEqual([0, 255, 0, 255])
+    expect(result.backgroundChange).toBe(0)
+    if (shared) expect(result.backgroundPixel).toEqual([0, 0, 0, 0])
     expect(result.backgroundIdle).toBe(0)
     expect(result.resized).toBe(shared ? 1 : 0)
     expect(result.resizedIdle).toBe(0)
     expect(result.prepared).toBe(1)
     expect(result.preparedIdle).toBe(0)
-    expect(result.returning).toBe(shared ? 2 : 1)
+    expect(result.returning).toBe(shared ? 3 : 1)
     expect(result.returningPixel).toEqual([255, 0, 0, 255])
     expect(result.removed).toBe(shared ? 1 : 0)
     if (shared) expect(result.removedPixel).toEqual([0, 0, 0, 0])
     expect(result.removedIdle).toBe(0)
-    expect(result.sharedDraws).toEqual([2, 2])
+    // The clear, then the scene; composited through its own target on the WebGL2 shared canvas.
+    expect(result.sharedDraws).toEqual(shared ? [3, 3] : [2, 2])
     expect(result.sharedRemoved).toBe(1)
     expect(result.sharedRemovedIdle).toBe(0)
     expect(errors).toEqual([])

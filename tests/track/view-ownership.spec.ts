@@ -486,9 +486,10 @@ for (const backend of ['webgpu', 'webgl2'] as const) {
     }, backend)
     expect(result.current).toEqual(['first'])
     expect(result.next).toEqual(['first', 'new'])
-    // One shared clear, followed by the planned scene draws.
-    expect(result.currentRenders).toBe(2)
-    expect(result.nextRenders).toBe(3)
+    // One shared clear, followed by the planned scene draws; on the shared canvas each one is drawn into its
+    // own target and then composited.
+    expect(result.currentRenders).toBe(backend === 'webgl2' ? 3 : 2)
+    expect(result.nextRenders).toBe(backend === 'webgl2' ? 5 : 3)
     expect(errors).toEqual([])
   })
 
