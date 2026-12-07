@@ -1,5 +1,11 @@
 # PortalGL
 
+[![npm](https://img.shields.io/npm/v/portalgl)](https://www.npmjs.com/package/portalgl)
+[![bundle size](https://img.shields.io/bundlejs/size/portalgl)](https://bundlejs.com/?q=portalgl)
+[![license](https://img.shields.io/npm/l/portalgl)](LICENSE)
+
+**[portalgl.com](https://www.portalgl.com)** · [Docs](https://www.portalgl.com/docs) · [Examples](https://www.portalgl.com/docs/examples)
+
 Put Three.js content into your HTML layout and keep it aligned as the page
 scrolls. PortalGL handles DOM tracking, canvas positioning, object projection,
 and clipping while you own the scenes, assets, renderer, and animation loop.
@@ -54,3 +60,7 @@ The app in `apps/docs` reads `docs/` directly. `pnpm docs` also starts both
 watchers; `pnpm dev:workspace` watches only the library. See
 [browser test requirements](tests/track/README.md) and the
 [automatic Changesets release flow](.changeset/README.md).
+
+## License
+
+[ISC](LICENSE) © [JOYCO Studio](https://joyco.studio)

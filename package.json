@@ -48,7 +48,14 @@
     "docs:build": "pnpm build && pnpm --filter portalgl-docs build"
   },
   "author": "joyco.studio",
+  "homepage": "https://www.portalgl.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joyco-studio/portalgl.git"
+  },
+  "bugs": "https://github.com/joyco-studio/portalgl/issues",
   "license": "ISC",
+  "keywords": ["webgl", "webgpu", "threejs", "three", "dom", "scroll", "tracking", "canvas", "3d"],
   "packageManager": "pnpm@10.29.2",
   "devDependencies": {
     "@changesets/cli": "^2.27.11",
