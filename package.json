@@ -4,7 +4,7 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The first progressive scroll tracking library built to keep the DOM and WebGL in sync.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -55,7 +55,17 @@
   },
   "bugs": "https://github.com/joyco-studio/portalgl/issues",
   "license": "ISC",
-  "keywords": ["webgl", "webgpu", "threejs", "three", "dom", "scroll", "tracking", "canvas", "3d"],
+  "keywords": [
+    "webgl",
+    "webgpu",
+    "threejs",
+    "three",
+    "dom",
+    "scroll",
+    "tracking",
+    "canvas",
+    "3d"
+  ],
   "packageManager": "pnpm@10.29.2",
   "devDependencies": {
     "@changesets/cli": "^2.27.11",
