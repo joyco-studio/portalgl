@@ -2,6 +2,7 @@ import { Metri, type Tracking } from '@joycostudio/metri'
 import { TypedEmitter } from './emitter'
 import type { DynamicCanvas, ViewportRect } from './dynamic-canvas'
 import { resolveAnchoring } from './anchoring'
+import { watchLayoutNeighbours } from './layout-watch'
 import type { TrackingSource } from './tracking-context'
 export type { ViewportRect } from './dynamic-canvas'
 
@@ -49,6 +50,7 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
   private offGeometry: (() => void) | null = null
   private offDestroy: (() => void) | null = null
   private offFrame: (() => void) | null = null
+  private offLayout: (() => void) | null = null
   private scrollAttached = false
   private sticky: HTMLElement | null = null
   /** position: fixed host; Metri caches it in viewport space, so scroll never moves it. */
@@ -101,6 +103,8 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.offFrame = this.source.on('frame', (scrollY) => {
       if (!this.sticky && !this.fixed && scrollY !== this.lastScroll) this.recompute(scrollY)
     })
+    // A neighbour's resize or insertion can move this element without resizing it, which Metri doesn't observe.
+    this.offLayout = watchLayoutNeighbours(el, this.measure)
     this.refresh()
   }
 
@@ -238,6 +242,8 @@ export class TrackedElement extends TypedEmitter<TrackedElementEvents> {
     this.offGeometry = null
     this.offFrame?.()
     this.offFrame = null
+    this.offLayout?.()
+    this.offLayout = null
     this.setScrollAttached(false)
     this.tracking?.dispose()
     this.tracking = null
