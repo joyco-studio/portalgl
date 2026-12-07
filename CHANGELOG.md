@@ -1,5 +1,11 @@
 # portalgl
 
+## 0.2.1
+
+### Patch Changes
+
+- 3644ea5: Ship the license, and point npm at the repository and portalgl.com.
+
 ## 0.2.0
 
 ### Minor Changes
