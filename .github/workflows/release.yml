@@ -63,3 +63,15 @@ jobs:
           version: pnpm version:package
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The landing (www.portalgl.com) prints the npm version from a cache; after a publish, mark it stale so the next
+      # visit shows the new one, with no landing deploy. A warning, never a failure: the package is already out, and the
+      # landing re-reads npm within a week anyway.
+      - name: Refresh the version on the landing
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $LANDING_REVALIDATE_SECRET" \
+            https://www.portalgl.com/api/revalidate/portalgl-version \
+            || echo "::warning::Couldn't refresh the version on www.portalgl.com; it updates within a week on its own."
+        env:
+          LANDING_REVALIDATE_SECRET: ${{ secrets.LANDING_REVALIDATE_SECRET }}
