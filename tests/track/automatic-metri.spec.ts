@@ -11,7 +11,7 @@ for (const hostFirst of [true, false]) {
       const hostPath = '/tests/track/fixtures/metri.ts'
       const portalPath = '/tests/track/fixtures/track.ts'
       const { Metri, settleMeasurements } = await import(hostPath)
-      const { TrackingContext, TrackedElement, createMetriCanvas, DynamicCanvas } = await import(portalPath)
+      const { TrackingContext, TrackedElement, createDynamicCanvas, DynamicCanvas } = await import(portalPath)
       const initialRootChildren = document.documentElement.children.length
       const element = document.createElement('div')
       element.style.cssText = 'width:100px;height:80px'
@@ -53,7 +53,7 @@ for (const hostFirst of [true, false]) {
       const sharedReads = reads
 
       // The factory and direct constructor both support track() without an injected client.
-      const canvases = [createMetriCanvas(), new DynamicCanvas()]
+      const canvases = [createDynamicCanvas(), new DynamicCanvas()]
       const bindings: import('portalgl/track').TrackedElement[] = []
       for (const canvas of canvases) {
         canvas.setProjector({

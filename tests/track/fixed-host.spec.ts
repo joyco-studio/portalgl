@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test('fixed hosts keep viewport bounds and pin the shared canvas after scrolling', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const trackPath = '/tests/track/fixtures/track.ts'
-    const { TrackedElement, createMetriCanvas } = await import(trackPath)
+    const { TrackedElement, createDynamicCanvas } = await import(trackPath)
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { Metri, settleMeasurements } = await import(metriPath)
     document.body.innerHTML = `<main style="height:4000px">
@@ -19,7 +19,7 @@ test('fixed hosts keep viewport bounds and pin the shared canvas after scrolling
     </main>`
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const ids = ['fixed', 'contained', 'ordinary'] as const
     const elements = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)!]))
     const tracked = Object.fromEntries(ids.map((id) => [id, new TrackedElement({ dc, metri, element: elements[id] })]))
@@ -118,7 +118,7 @@ test('webgl2: a view on a fixed host keeps drawing after scrolling', async ({ pa
 test('fixed hosts inside a sticky ancestor stay fixed in both tracking sources', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const trackPath = '/tests/track/fixtures/track.ts'
-    const { TrackedElement, TrackingContext, createMetriCanvas } = await import(trackPath)
+    const { TrackedElement, TrackingContext, createDynamicCanvas } = await import(trackPath)
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { Metri, settleMeasurements } = await import(metriPath)
     // Sticky does not contain fixed descendants: the host stays put while its wrapper pins and unpins.
@@ -131,7 +131,7 @@ test('fixed hosts inside a sticky ancestor stay fixed in both tracking sources',
     </main>`
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const context = new TrackingContext(metri)
     const element = document.getElementById('host')!
     const trackers = {
@@ -172,7 +172,7 @@ test('hosts that switch between fixed and in-flow at a breakpoint keep tracking'
   await page.setViewportSize({ width: 1000, height: 800 })
   await page.evaluate(async () => {
     const trackPath = '/tests/track/fixtures/track.ts'
-    const { TrackedElement, createMetriCanvas } = await import(trackPath)
+    const { TrackedElement, createDynamicCanvas } = await import(trackPath)
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { Metri, settleMeasurements } = await import(metriPath)
     document.body.innerHTML = `<style>
@@ -182,7 +182,7 @@ test('hosts that switch between fixed and in-flow at a breakpoint keep tracking'
       <main style="height:4000px"><div id="host"></div></main>`
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const element = document.getElementById('host')!
     const tracked = new TrackedElement({ dc, metri, element })
     await settleMeasurements()
