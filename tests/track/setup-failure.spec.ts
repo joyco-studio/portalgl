@@ -11,7 +11,7 @@ for (const borrowed of [false, true]) {
           const hostPath = '/tests/track/fixtures/metri.ts'
           const portalPath = '/tests/track/fixtures/track.ts'
           const { Metri, watchResizeTargets } = await import(hostPath)
-          const { DynamicCanvas, TrackingContext, createMetriCanvas } = await import(portalPath)
+          const { DynamicCanvas, TrackingContext, createDynamicCanvas } = await import(portalPath)
           const observations = watchResizeTargets()
           const initialChildren = document.documentElement.children.length
           const metri = borrowed ? new Metri() : undefined
@@ -38,7 +38,7 @@ for (const borrowed of [false, true]) {
               document.body.append = () => {
                 throw expected
               }
-              createMetriCanvas({ metri, canvas })
+              createDynamicCanvas({ metri, canvas })
             } else {
               new DynamicCanvas({
                 metri,

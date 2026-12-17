@@ -10,8 +10,8 @@ test('track/update coordinate projection, sizing, missing bounds, and binding re
     const metriPath = '/tests/track/fixtures/metri.ts'
     const threePath = '/tests/track/fixtures/three.ts'
     const { ThreeProjector } = await import(controllerPath)
-    const metriCanvasPath = '/tests/track/fixtures/track.ts'
-    const { createMetriCanvas } = await import(metriCanvasPath)
+    const canvasPath = '/tests/track/fixtures/track.ts'
+    const { createDynamicCanvas } = await import(canvasPath)
     const { Metri, settleMeasurements } = await import(metriPath)
     const { Group, PerspectiveCamera, Scene, WebGLRenderer, Vector2, Vector4 } = await import(threePath)
     const metri = new Metri()
@@ -20,7 +20,7 @@ test('track/update coordinate projection, sizing, missing bounds, and binding re
     document.body.append(renderer.domElement)
     const camera = new PerspectiveCamera(50, 1, 0.1, 100)
     camera.position.z = 5
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const projector = new ThreeProjector({ renderer, camera })
     dc.setProjector(projector)
     const element = document.createElement('div')
@@ -144,8 +144,8 @@ test('controller cleanup releases bindings, rejects invalid registrations, and p
     const metriPath = '/tests/track/fixtures/metri.ts'
     const threePath = '/tests/track/fixtures/three.ts'
     const { ThreeProjector } = await import(controllerPath)
-    const metriCanvasPath = '/tests/track/fixtures/track.ts'
-    const { createMetriCanvas } = await import(metriCanvasPath)
+    const canvasPath = '/tests/track/fixtures/track.ts'
+    const { createDynamicCanvas } = await import(canvasPath)
     const { Metri } = await import(metriPath)
     const { BoxGeometry, MeshBasicMaterial, Mesh, PerspectiveCamera, Scene, WebGLRenderer, Vector4 } = await import(
       threePath
@@ -157,7 +157,7 @@ test('controller cleanup releases bindings, rejects invalid registrations, and p
     renderer.setScissor(1, 2, 30, 40)
     renderer.setScissorTest(true)
     const camera = new PerspectiveCamera()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const projector = new ThreeProjector({ renderer, camera })
     dc.setProjector(projector)
     const scene = new Scene()

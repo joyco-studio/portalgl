@@ -122,7 +122,7 @@ test('tracked windows clip pixels independently across DPR, padding, mode, scrol
     const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
     const metriPath = '/tests/track/fixtures/metri.ts'
     const threePath = '/tests/track/fixtures/three.ts'
-    const { createMetriCanvas } = await import(corePath)
+    const { createDynamicCanvas } = await import(corePath)
     const { ThreeProjector, projectTrackedObject } = await import(adapterPath)
     const { Metri, settleMeasurements } = await import(metriPath)
     const { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector4, WebGLRenderer } =
@@ -138,7 +138,7 @@ test('tracked windows clip pixels independently across DPR, padding, mode, scrol
     const viewport = document.createElement('div')
     viewport.style.cssText = 'position:fixed;width:1000px;height:800px;pointer-events:none'
     document.body.append(viewport)
-    const dc = createMetriCanvas({ metri, viewportElement: viewport })
+    const dc = createDynamicCanvas({ metri, viewportElement: viewport })
     dc.setProjector(new ThreeProjector({ renderer, camera }))
     const scene = new Scene()
     const geometry = new PlaneGeometry()

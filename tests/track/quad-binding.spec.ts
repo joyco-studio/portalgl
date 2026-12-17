@@ -13,7 +13,7 @@ for (const backend of ['classic', 'webgpu', 'webgl2'] as const) {
       const threePath = backend === 'classic' ? '/tests/track/fixtures/three.ts' : '/tests/track/fixtures/webgpu.ts'
       const T = await import(threePath)
       const adapterPath = '/tests/track/fixtures/portalgl-three.ts'
-      const { ThreeDOM, ThreeProjector, createMetriCanvas } = await import(adapterPath)
+      const { ThreeDOM, ThreeProjector, createDynamicCanvas } = await import(adapterPath)
       const metriPath = '/tests/track/fixtures/metri.ts'
       const { Metri, settleMeasurements } = await import(metriPath)
       document.body.innerHTML =
@@ -68,7 +68,7 @@ for (const backend of ['classic', 'webgpu', 'webgl2'] as const) {
           mesh.quaternion.equals(binding.quad.quaternion) &&
           mesh.matrixWorld.equals(binding.quad.matrixWorld)
       }
-      const dc = backend === 'classic' ? createMetriCanvas({ metri }) : null
+      const dc = backend === 'classic' ? createDynamicCanvas({ metri }) : null
       if (dc) {
         document.body.append(renderer.domElement)
         dc.setProjector(new ThreeProjector({ renderer, camera }))

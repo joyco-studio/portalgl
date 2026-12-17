@@ -63,13 +63,13 @@ test('large scroll jumps across the entire sticky range keep bounds aligned in b
     const adapterPath = '/tests/track/fixtures/track.ts'
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { TrackedElement } = await import(corePath)
-    const { createMetriCanvas } = await import(adapterPath)
+    const { createDynamicCanvas } = await import(adapterPath)
     const { Metri } = await import(metriPath)
     document.body.innerHTML =
       '<div style="height:400px"></div><section style="height:300px"><div id="sticky" style="position:sticky;top:80px;padding-top:20px"><div id="target" style="width:300px;height:180px"></div></div></section><div style="height:2000px"></div>'
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const element = document.querySelector<HTMLElement>('#target')!
     const tracked = new TrackedElement({ dc, metri, element })
     const settle = () =>

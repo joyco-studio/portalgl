@@ -3,7 +3,7 @@ import { DynamicCanvas, type DynamicCanvasOptions } from './dynamic-canvas'
 import { bindViewportRuler, metriSources } from './metri-adapter'
 import type { Projector } from './projector'
 
-export interface MetriCanvasOptions extends Pick<
+export interface CreateDynamicCanvasOptions extends Pick<
   DynamicCanvasOptions,
   'canvas' | 'viewportElement' | 'defaultMode' | 'padding' | 'predictSticky'
 > {
@@ -12,11 +12,11 @@ export interface MetriCanvasOptions extends Pick<
 }
 
 /** Manage measurements and a fullscreen ruler, releasing both on canvas destruction. */
-export function createMetriCanvas<P extends Projector = Projector>({
+export function createDynamicCanvas<P extends Projector = Projector>({
   metri,
   viewportElement,
   ...options
-}: MetriCanvasOptions = {}): DynamicCanvas<P> {
+}: CreateDynamicCanvasOptions = {}): DynamicCanvas<P> {
   const ownsMetri = !metri
   metri ??= new Metri()
   let dc: DynamicCanvas<P> | undefined

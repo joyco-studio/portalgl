@@ -192,11 +192,11 @@ test('pinned-at-mount state, layout refresh, bounds events, and teardown stay co
     const adapterPath = '/tests/track/fixtures/track.ts'
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { TrackedElement } = await import(corePath)
-    const { createMetriCanvas } = await import(adapterPath)
+    const { createDynamicCanvas } = await import(adapterPath)
     const { Metri, settleMeasurements } = await import(metriPath)
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const target = document.querySelector<HTMLElement>('#target')!
     const tracked = new TrackedElement({ dc, metri, element: target })
     await settleMeasurements()
@@ -243,13 +243,13 @@ test('cached bounds follow scrolling, sticky unpinning, and element rebinding', 
     const adapterPath = '/tests/track/fixtures/track.ts'
     const metriPath = '/tests/track/fixtures/metri.ts'
     const { TrackedElement } = await import(corePath)
-    const { createMetriCanvas } = await import(adapterPath)
+    const { createDynamicCanvas } = await import(adapterPath)
     const { Metri, settleMeasurements } = await import(metriPath)
     document.body.innerHTML =
       '<div id="normal" style="height:200px;width:300px;margin-top:200px"></div><section style="height:1000px"><div id="sticky" style="position:sticky;top:80px;height:200px;width:300px"></div></section><div style="height:2000px"></div>'
     const metri = new Metri()
     metri.init()
-    const dc = createMetriCanvas({ metri })
+    const dc = createDynamicCanvas({ metri })
     const normal = document.querySelector<HTMLElement>('#normal')!
     const sticky = document.querySelector<HTMLElement>('#sticky')!
     const tracker = new TrackedElement({ dc, metri, element: normal })

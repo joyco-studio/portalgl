@@ -9,7 +9,7 @@ import {
   Vector4,
   type WebGPURenderer,
 } from 'three/webgpu'
-import { createMetriCanvas } from '../track/metri'
+import { createDynamicCanvas } from '../track/create-dynamic-canvas'
 import type { DynamicCanvas, ViewportBounds } from '../track/dynamic-canvas'
 import { TrackingContext } from '../track/tracking-context'
 import { TrackedElement } from '../track/tracked-element'
@@ -665,7 +665,7 @@ export class ThreeDOM {
   private ensureSharedCanvas(): DynamicCanvas {
     if (!this._sharedCanvas) {
       const canvas = this.initialTarget.domElement as HTMLCanvasElement
-      const shared = createMetriCanvas({ metri: this.metri, canvas })
+      const shared = createDynamicCanvas({ metri: this.metri, canvas })
       this._sharedCanvas = shared
       Object.assign(canvas.style, { width: '100%', display: 'block', pointerEvents: 'none' })
       if (!canvas.style.zIndex) canvas.style.zIndex = '1'

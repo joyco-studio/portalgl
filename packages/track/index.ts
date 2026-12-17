@@ -3,4 +3,4 @@ export * from './tracked-element'
 export { TrackingContext, type TrackingSource } from './tracking-context'
 export type { Projector, ProjectionBinding } from './projector'
 
-export { createMetriCanvas, type MetriCanvasOptions } from './metri'
+export { createDynamicCanvas, type CreateDynamicCanvasOptions } from './create-dynamic-canvas'
