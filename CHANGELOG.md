@@ -1,5 +1,11 @@
 # portalgl
 
+## 0.3.0
+
+### Minor Changes
+
+- e4e5b21: Rename `createMetriCanvas` to `createDynamicCanvas`, and `MetriCanvasOptions` to `CreateDynamicCanvasOptions`. The factory and its options are unchanged; update imports from `portalgl/track` or `portalgl/three`.
+
 ## 0.2.1
 
 ### Patch Changes
